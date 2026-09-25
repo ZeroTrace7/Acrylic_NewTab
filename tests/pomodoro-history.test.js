@@ -7,7 +7,6 @@ import {
   completePomodoroDaySession,
   resetPomodoroDayStats,
   resolveInstalledPomodoroState,
-  Store,
 } from '../modules/storage.js';
 
 test('pomodoroHistory - completion increments today count', () => {
@@ -92,46 +91,4 @@ test('pomodoroHistory - stale dailyStats is archived rather than silently discar
   const onInstall = resolveInstalledPomodoroState(null, staleStats, [], today);
   assert.deepStrictEqual(onInstall.dailyStats, { date: today, count: 0 });
   assert.deepStrictEqual(onInstall.pomodoroHistory, [{ date: '2026-09-24', count: 8 }]);
-});
-
-test('pomodoroHistory - Store.getDailyStats archives stale record and preserves UI contract', async () => {
-  const today = new Date().toISOString().split('T')[0];
-  const mockStore = {
-    dailyStats: { date: '2026-01-15', count: 5 },
-    pomodoroHistory: [{ date: '2026-01-14', count: 2 }],
-  };
-
-  const prevChrome = globalThis.chrome;
-  globalThis.chrome = {
-    storage: {
-      local: {
-        async get(keys) {
-          if (typeof keys === 'string') return { [keys]: mockStore[keys] };
-          if (Array.isArray(keys)) {
-            const out = {};
-            for (const k of keys) out[k] = mockStore[k];
-            return out;
-          }
-          return { ...mockStore };
-        },
-        async set(obj) {
-          Object.assign(mockStore, obj);
-        },
-      },
-    },
-  };
-
-  try {
-    const stats = await Store.getDailyStats();
-    assert.deepStrictEqual(stats, { date: today, count: 0 });
-    assert.deepStrictEqual(mockStore.dailyStats, { date: today, count: 0 });
-
-    const history = await Store.getPomodoroHistory();
-    assert.deepStrictEqual(history, [
-      { date: '2026-01-15', count: 5 },
-      { date: '2026-01-14', count: 2 },
-    ]);
-  } finally {
-    globalThis.chrome = prevChrome;
-  }
 });

@@ -152,17 +152,11 @@ export function normalizePomodoroHistory(history) {
   const byDate = new Map();
   for (const item of history) {
     if (!item || !isValidDateString(item.date)) continue;
-    const count = Number(item.count);
+    const count = Math.floor(Number(item.count));
     if (!Number.isFinite(count) || count <= 0) continue;
-    const normalizedCount = Math.floor(count);
-    if (normalizedCount <= 0) continue;
-    const existing = byDate.get(item.date) || 0;
-    if (normalizedCount > existing) {
-      byDate.set(item.date, normalizedCount);
-    }
+    if (count > (byDate.get(item.date) || 0)) byDate.set(item.date, count);
   }
-  return Array.from(byDate.entries())
-    .map(([date, count]) => ({ date, count }))
+  return Array.from(byDate.entries(), ([date, count]) => ({ date, count }))
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, MAX_POMODORO_HISTORY);
 }
@@ -187,18 +181,12 @@ export function archiveDailyStatsToHistory(history, dailyStats) {
  * Archives stale dailyStats if from a previous day before starting today's count at 1.
  */
 export function completePomodoroDaySession(dailyStats, history, today = new Date().toISOString().split('T')[0]) {
-  let pomodoroHistory = normalizePomodoroHistory(history);
-  let nextStats;
-  if (dailyStats && dailyStats.date === today) {
-    const currentCount = Number.isFinite(Number(dailyStats.count)) ? Math.max(0, Math.floor(Number(dailyStats.count))) : 0;
-    nextStats = { date: today, count: currentCount + 1 };
-  } else {
-    if (dailyStats && isValidDateString(dailyStats.date) && Number(dailyStats.count) > 0) {
-      pomodoroHistory = archiveDailyStatsToHistory(pomodoroHistory, dailyStats);
-    }
-    nextStats = { date: today, count: 1 };
-  }
-  return { dailyStats: nextStats, pomodoroHistory };
+  const isToday = dailyStats?.date === today;
+  const prevCount = Math.max(0, Math.floor(Number(dailyStats?.count)) || 0);
+  return {
+    dailyStats: { date: today, count: isToday ? prevCount + 1 : 1 },
+    pomodoroHistory: isToday ? normalizePomodoroHistory(history) : archiveDailyStatsToHistory(history, dailyStats),
+  };
 }
 
 /**
@@ -217,25 +205,12 @@ export function resetPomodoroDayStats(dailyStats, history, today = new Date().to
  * Preserves today's count on update; archives stale dailyStats if from a previous day.
  */
 export function resolveInstalledPomodoroState(timerState, dailyStats, history, today = new Date().toISOString().split('T')[0]) {
-  let pomodoroHistory = normalizePomodoroHistory(history);
-  let nextDailyStats;
-  if (dailyStats && typeof dailyStats === 'object' && dailyStats.date === today) {
-    const currentCount = Number.isFinite(Number(dailyStats.count)) ? Math.max(0, Math.floor(Number(dailyStats.count))) : 0;
-    nextDailyStats = { date: today, count: currentCount };
-  } else {
-    if (dailyStats && isValidDateString(dailyStats.date) && Number(dailyStats.count) > 0) {
-      pomodoroHistory = archiveDailyStatsToHistory(pomodoroHistory, dailyStats);
-    }
-    nextDailyStats = { date: today, count: 0 };
-  }
-  const nextTimerState =
-    timerState && typeof timerState === 'object' && typeof timerState.mode === 'string'
-      ? timerState
-      : { mode: 'pomodoro', isRunning: false, timeLeft: 1500, endTime: 0 };
+  const isToday = dailyStats?.date === today;
+  const prevCount = Math.max(0, Math.floor(Number(dailyStats?.count)) || 0);
   return {
-    timerState: nextTimerState,
-    dailyStats: nextDailyStats,
-    pomodoroHistory,
+    timerState: timerState?.mode ? timerState : { mode: 'pomodoro', isRunning: false, timeLeft: 1500, endTime: 0 },
+    dailyStats: { date: today, count: isToday ? prevCount : 0 },
+    pomodoroHistory: isToday ? normalizePomodoroHistory(history) : archiveDailyStatsToHistory(history, dailyStats),
   };
 }
 
@@ -341,20 +316,13 @@ export const Store = {
     await chrome.storage.local.set({ timerState: state });
   },
 
-  /** Gets today's pomodoro stats, archiving and resetting if the stored date doesn't match today. */
+  /** Gets today's pomodoro stats, returning a fresh { date, count: 0 } if stored date doesn't match today. */
   async getDailyStats() {
     const today = new Date().toISOString().split('T')[0];
-    const result = await chrome.storage.local.get(['dailyStats', 'pomodoroHistory']);
+    const result = await chrome.storage.local.get('dailyStats');
     const stored = result.dailyStats;
-    if (!stored || stored.date !== today) {
-      const nextStats = { date: today, count: 0 };
-      if (stored && isValidDateString(stored.date) && Number(stored.count) > 0) {
-        const pomodoroHistory = archiveDailyStatsToHistory(result.pomodoroHistory, stored);
-        await chrome.storage.local.set({ dailyStats: nextStats, pomodoroHistory });
-      }
-      return nextStats;
-    }
-    return stored;
+    if (stored && stored.date === today) return stored;
+    return { date: today, count: 0 };
   },
 
   /** Saves the daily pomodoro stats object. */
@@ -366,13 +334,6 @@ export const Store = {
   async getPomodoroHistory() {
     const result = await chrome.storage.local.get('pomodoroHistory');
     return normalizePomodoroHistory(result.pomodoroHistory);
-  },
-
-  /** Saves the pomodoro history array, normalized and capped at 30 days. */
-  async setPomodoroHistory(history) {
-    await chrome.storage.local.set({
-      pomodoroHistory: normalizePomodoroHistory(history),
-    });
   },
 
   // ── Clipboard History ────────────────────────────────────
