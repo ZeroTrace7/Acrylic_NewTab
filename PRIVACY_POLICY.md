@@ -1,6 +1,6 @@
 # Privacy Policy — Acrylic: New Tab
 
-**Last Updated:** September 26, 2026
+**Last Updated:** December 7, 2026
 **Extension Name:** Acrylic - New Tab
 **Developer:** Shreyash Gupta
 **Manifest Version:** 3
@@ -31,12 +31,12 @@ Specifically, Acrylic does **not** collect, process, or transmit:
 
 ## 2. Data Storage
 
-All user-created data — including tasks, notes, clipboard history, Quick Links, Pomodoro session records, uploaded wallpaper media, and personalization preferences — is stored **exclusively on the user's local device** using the browser's built-in storage APIs:
+All user-created data — including tasks, notes, Quick Links, saved tab groups, Pomodoro session records and 30-day history, uploaded wallpaper media, and personalization preferences — is stored **exclusively on the user's local device** using the browser's built-in storage APIs:
 
 | Storage API | Data Stored | Scope |
 |---|---|---|
-| `chrome.storage.sync` | Lightweight preferences (theme selection, clock format, greeting name, search engine choice) | Syncs across the user's Chrome browsers via their Google account. This is a native Chrome platform feature — no Acrylic server is involved. |
-| `chrome.storage.local` | Application data (tasks, notes, clipboard history, Quick Links, tab groups, Pomodoro statistics) | Remains exclusively on the user's local device. |
+| `chrome.storage.sync` | Lightweight preferences (theme selection, clock format, greeting name, search destination choice) | Syncs across the user's Chrome browsers via their Google account. This is a native Chrome platform feature — no Acrylic server is involved. |
+| `chrome.storage.local` | Application data (tasks, notes, Quick Links, tab groups, Pomodoro session counts and 30-day history) | Remains exclusively on the user's local device. |
 | `IndexedDB` (`acrylic-media`) | User-uploaded custom wallpaper images and video files (stored as local Blobs in the `videos` object store) | Remains exclusively on the user's local device. |
 
 No external remote databases or server-side caching layers are used. Data portability for preferences and application data is provided through a user-initiated JSON Export/Import function accessible via the Preferences panel, which writes and reads files on the user's local filesystem only.
@@ -55,7 +55,7 @@ When a user adds a website to Quick Links, Acrylic retrieves the site's favicon 
 Only the target website's domain name is transmitted in these requests. No user data, session identifiers, cookies, or authentication tokens are included.
 
 ### 3.2 Search Bar & AI Destination Icons
-The integrated search bar displays small favicon icons for the default web search option and AI assistant destinations (ChatGPT, Gemini, Claude, Perplexity, Grok, DeepSeek). Some icons are bundled locally within the extension; others are loaded from their respective public endpoints. No search queries or user data are transmitted during icon loading.
+The integrated search bar displays small icons for the Google Web Search option and AI assistant destinations (ChatGPT, Gemini, Claude, Perplexity, Grok, DeepSeek). Most icons are bundled locally within the extension; Gemini and Claude icons are loaded from their public icon endpoints. No search queries or user data are transmitted during icon loading. Queries submitted under Web Search navigate directly to Google Search (`https://www.google.com/search`).
 
 ### 3.3 Custom Wallpapers
 If a user provides a URL for a custom wallpaper image, Acrylic loads that image directly. No data is sent to any server — the image is simply rendered in the browser.
@@ -168,7 +168,7 @@ Acrylic does **not** share, sell, rent, license, trade, or disclose any user dat
 
 Users maintain complete control over their data at all times:
 
-- **Export:** All Acrylic data (preferences, tasks, notes, Quick Links, Pomodoro statistics) can be exported as a JSON file at any time via the Preferences panel.
+- **Export:** All Acrylic data (preferences, tasks, notes, Quick Links, saved tab groups, Pomodoro statistics and history) can be exported as a JSON file at any time via the Preferences panel.
 - **Import:** A previously exported JSON file can be imported to restore data on any Chrome installation.
 - **Deletion:** Uninstalling the Acrylic extension removes all data stored in `chrome.storage.sync` and `chrome.storage.local`. Locally uploaded wallpaper media stored in the browser's IndexedDB (`acrylic-media`) is managed by the browser's origin storage cleanup upon uninstall, and can also be manually deleted at any time prior to uninstallation via the Preferences panel ("Remove media") or browser Developer Tools. No residual data remains on any external server, because no external server was ever used at any point during the extension's operation.
 

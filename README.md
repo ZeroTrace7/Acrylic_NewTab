@@ -2,6 +2,7 @@
 
 [![Available on Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Available-blue?style=flat-square&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/acrylic-new-tab/cfoafjghblbnolmmkglboeddfpohjihi?authuser=0&hl=en-GB)
 [![Available on Mozilla Firefox](https://img.shields.io/badge/Firefox_Add--ons-Available-FF7139?style=flat-square&logo=firefox&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/acrylic-new-tab/)
+[![Current Release: v1.3.2](https://img.shields.io/badge/Release-v1.3.2-blue?style=flat-square)](#-whats-new-in-v132--2026-12-08)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue?style=flat-square&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 [![Pure ES Modules](https://img.shields.io/badge/Pure%20ES%20Modules-No%20Bundler-brightgreen?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
 [![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero-critical?style=flat-square)](./PRIVACY_POLICY.md)
@@ -28,6 +29,7 @@ A clean, frosted-glass new tab page built with vanilla web technologies. Sub-100
 ## Table of Contents
 
 - [Acrylic v2.0.0 — Roadmap](#-acrylic-v200--roadmap)
+- [What's New in v1.3.2 — 2026-12-08](#-whats-new-in-v132--2026-12-08)
 - [What's New in v1.2.4 — 2026-08-16](#-whats-new-in-v124---2026-08-16)
 - [Why Acrylic?](#-why-acrylic)
 - [Architecture vs. Competitors](#-architecture-vs-competitors)
@@ -61,8 +63,8 @@ Focus time, sessions, and completed tasks are recorded automatically with a dail
 #### 🌅 Time-of-Day Wallpaper Packs
 Curated wallpaper packs that shift from morning to day to evening to night. **Natural Light** pack is free. A pack never overwrites your own wallpaper — turn it off and yours comes straight back.
 
-#### 📋 Clipboard History (Mounted)
-The clipboard history panel (auto-captures last 20 copied text snippets with pin, copy, and delete) is now accessible in Quick Tools.
+#### 📋 Clipboard History (Planned for v2.0.0)
+A planned Quick Tools clipboard history panel to capture the last 20 copied text snippets locally with pin, copy, and delete controls.
 
 ---
 
@@ -108,6 +110,20 @@ A blending highlighter that keeps text readable, auto-incrementing step numbers 
 
 > [!NOTE]
 > **Acrylic Pro** launches with v2.0.0. All existing free features will **never** be paywalled — Pro is purely additive, bringing aesthetic and power-user enhancements on top of the same fast, private, zero-telemetry core.
+
+---
+
+## 🎉 What's New in v1.3.2 — 2026-12-08
+
+*Focus: Improved release notification & What's New experience, Pomodoro history persistence, backup restore & Notes clipper fixes, and release hygiene.*
+
+### Improved & Fixed
+- **Redesigned Glass Update Notification & What's New Modal:** Rebuilt `modules/update-banner.js` into a wider `420px` horizontal glass notification positioned clear of dashboard controls across desktop and mobile viewports, with smooth entrance (`500ms`) and dismissal (`300ms`) transitions, reliable `onInstalled` detection and version-scoped dismissal sync across tabs, centralized release notes (`modules/release-notes.js`) connected directly to a polished `openWhatsNew()` modal (`modules/whats-new.js`), Zen Mode coordination, and `prefers-reduced-motion: reduce` safety.
+- **Pomodoro 30-Day History & Local Midnight Rollover:** Daily Pomodoro session counts are now archived into `pomodoroHistory` (capped at 30 days, deduplicated by date) using local calendar dates (`getLocalDateString()`) instead of UTC, while preserving active timer state and today's count across extension updates.
+- **Glassmorphic Backup Restore & File-Picker Handling:** Replaced the native browser `confirm()` dialog on backup restore with a custom `glassConfirm()` modal, fixed `Escape` key handling so sub-dialogs close without dismissing Preferences, and handled file-picker cancellation cleanly.
+- **Right-Click Notes Web Clipper:** Fixed storage key prefixing and null-safe tab titles so right-clicking selected text (`Save to Acrylic Notes`) saves reliably to local notes.
+- **Quick Links Monochrome Icons & IPv4 Naming:** Tracked `icon-paths.json` for all 50 preset icons and fixed `getFriendlyName()` to return the first octet for IPv4 addresses.
+- **Localization & Release Hygiene:** Normalized Chrome and Firefox manifests to `1.3.2` via `_locales/en/messages.json`, updated `PRIVACY_POLICY.md` disclosures, and removed legacy `src/` and obsolete `fix-innerhtml.js` files.
 
 ---
 
@@ -171,7 +187,7 @@ Most new tab extensions push users into one of two extremes:
 | | Heavy Dashboards *(e.g. Momentum, Glassy)* | Minimalist Tabs *(e.g. Tabliss, Bonjourr)* | Acrylic |
 |---|---|---|---|
 | **Startup Speed** | ❌ Laggy (framework hydration delays) | ✅ Fast & local | ⚡ Sub-100ms instant load |
-| **Productivity** | ✅ Tasks, widgets (often paywalled) | ❌ Clock & wallpaper only | 🛠️ Tasks, Pomodoro, Notes, Site Blocker, Tabs, Extensions |
+| **Productivity** | ✅ Tasks, widgets (often paywalled) | ❌ Clock & wallpaper only | 🛠️ Tasks, Pomodoro, Notes, Tabs, Extensions |
 | **Focus Analytics** | ⚠️ Basic (often paywalled) | ❌ None | 📊 Daily stats free · Reports & heatmaps in Pro |
 | **Privacy** | ❌ Accounts, trackers, cloud telemetry | ✅ No tracking | 🔒 100% local, zero telemetry |
 | **Cost** | ❌ ~$36–$48/year subscriptions | ✅ Free | 💚 Free core forever · Pro tier coming in v2.0.0 |
@@ -212,14 +228,13 @@ Acrylic was engineered differently from day one:
 - **Accessibility by Default:** Automatically detects OS-level `prefers-reduced-transparency` (switching to solid opaque panels) and `prefers-reduced-motion` for reduced animation intensity.
 - **Integrated Productivity Toolkit:**
   - ✅ **Smart Tasks:** Quick to-do list with satisfying hand-drawn scribble strike animations, progress bars, and reward confetti.
-  - ⏱️ **Pomodoro Timer:** Built-in 25/5/30 minute intervals with ambient chime notifications handled reliably via offscreen audio.
-  - 📝 **Notes & Web Clipper:** Keep scratch notes right on your new tab, or right-click selected text anywhere on the web to clip it directly into your notes.
+  - ⏱️ **Pomodoro Timer:** Built-in 25/5/30 minute intervals with start and end chime notifications handled reliably via offscreen audio, plus 30-day session history archival.
+  - 📝 **Notes & Web Clipper:** Keep plain-text scratch notes right on your new tab, or right-click selected text anywhere on the web to clip it directly into your notes.
   - 🗂️ **Tabs Manager:** View and search open tabs across windows, or save tab groups for later (requests tab permission only when you open this panel).
   - 🧩 **Extensions Manager:** Toggle, inspect, or manage browser extensions in one click without leaving the page.
-  - 📋 **Clipboard History:** Instantly retrieve your last 20 copied text snippets.
-- **Quick Links Dock & Grid:** Organize your favorite bookmarks in a sleek left dock or bottom row with drag-and-drop reordering and a built-in SVG icon library.
-- **Ambient Media & Themes:** Choose from 8 handcrafted dark themes, link custom images, stream looping YouTube backgrounds, or drop in your own local video loops (`.mp4`, `.webm`) stored privately in IndexedDB.
-- **Search & AI Shortcuts:** Search the web directly with your default search engine, or jump straight into ChatGPT, Gemini, Claude, Perplexity, Grok, or DeepSeek with one keystroke.
+- **Quick Links Dock & Grid:** Organize your favorite bookmarks in a sleek left dock or bottom row with drag-and-drop reordering and a 50-app SVG preset icon library.
+- **Ambient Media & Themes:** Choose from 8 handcrafted dark themes, link custom images, stream looping YouTube backgrounds, or drop in your own local images or video loops (`.mp4`, `.webm`) stored privately in IndexedDB.
+- **Search & AI Shortcuts:** Search the web directly with Google Search, or jump straight into ChatGPT, Gemini, Claude, Perplexity, Grok, or DeepSeek with one keystroke.
 - **Your Data Stays Yours:** Export your complete setup (tasks, notes, bookmarks, settings) to a portable JSON backup anytime, or restore it onto another device with one click.
 
 ### Tasks Panel (Top-Right)
@@ -290,21 +305,20 @@ Yes. Acrylic's core is released under the [GNU General Public License v3.0 (GPLv
 ### What productivity tools and widgets are built in?
 Acrylic includes a full set of focused tools built directly into the new tab page:
 - **Smart Tasks:** Quick to-do list with hand-drawn scribble strike animations, progress metrics, and celebration states.
-- **Pomodoro Focus Timer:** Structured focus and break intervals (25-min work, 5-min short break, 30-min long break) with ambient audio chimes.
-- **Notes & Web Clipper:** Scratch notepad with right-click context menu web clipping to save snippets from any website you visit.
+- **Pomodoro Focus Timer:** Structured focus and break intervals (25-min work, 5-min short break, 30-min long break) with start and end audio chimes and 30-day session history archival.
+- **Notes & Web Clipper:** Plain-text scratch notepad with right-click context menu web clipping to save snippets from any website you visit.
 - **Tabs Manager:** Search active browser tabs across windows and save tab groups for later.
 - **Extensions Manager:** Fast toggling and inspection of installed extensions without digging into browser settings.
-- **Clipboard History:** Quick access to your last 20 copied text snippets.
-- **Quick Links:** Clean squircle dock and grid layouts with drag-and-drop reordering and a 50+ SVG preset icon library.
+- **Quick Links:** Clean squircle dock and grid layouts with drag-and-drop reordering and a 50-app SVG preset icon library.
 
 ### Can I customize the Pomodoro timer duration or add more widgets?
-Yes! In v2.0.0, Acrylic ships with **three built-in presets** (Classic 25/5, Lock-In 50/10, Rhythm 90/20) plus fully custom durations — all free. Additionally, a **Site Blocker** can auto-activate with your Pomodoro sessions, and Pro users get a multi-track ambient soundscape mixer to pair focus sounds with their timer.
+In v1.3.2, Pomodoro uses fixed 25-min focus, 5-min short break, and 30-min long break cycles with automatic daily session tracking and 30-day history archival, and you can show/hide or reposition dashboard widgets in Preferences. In the upcoming v2.0.0 release, Acrylic will add **three built-in presets** (Classic 25/5, Lock-In 50/10, Rhythm 90/20), custom durations, and a **Site Blocker** (free), plus an optional Pro multi-track ambient soundscape mixer.
 
 ### How does the search bar and AI assistant integration work?
-By default, typing a query searches the web using your browser's default search engine without needing any invasive permissions. With a single click or keyboard shortcut, you can switch destinations to send your query directly into **ChatGPT**, **Gemini**, **Claude**, **Perplexity**, **Grok**, or **DeepSeek**.
+By default, typing a query searches the web via Google Search directly through page navigation without needing any extra permissions. With a single click or keyboard shortcut, you can switch destinations to send your query directly into **ChatGPT**, **Gemini**, **Claude**, **Perplexity**, **Grok**, or **DeepSeek**.
 
 ### Can I use custom wallpapers, local videos, or YouTube loops?
-Definitely. Acrylic includes 8 handcrafted dark themes, supports custom image URLs, embeds looping YouTube videos, and lets you upload local video loops (`.mp4`, `.webm`) up to ~50MB. Uploaded local media is stored securely and privately in your browser's native IndexedDB.
+Definitely. Acrylic includes 8 handcrafted dark themes, supports custom image URLs, embeds looping YouTube videos, and lets you upload local images or video loops (`.mp4`, `.webm`) up to ~50MB. Uploaded local media is stored securely and privately in your browser's native IndexedDB.
 
 ### Does Acrylic support Zen Mode for deep focus?
 Yes. Pressing `Escape` or toggling Zen Mode clears all panels, widgets, and buttons, leaving a pure blackout `#000` canvas with a smooth retro mechanical flip clock.

@@ -9,11 +9,11 @@ To ensure **Acrylic** reaches the maximum number of users globally and optimizes
 ### Store SEO — Text Assets
 *   **Title:** Executive decision — kept as `"Acrylic - New Tab"`. Front-loaded brand with primary keyword ("New Tab") for CWS TF-IDF indexing.
 *   **Summary (132-char):** Manifest `description` updated to: `"Premium glassmorphism New Tab. Tasks, Pomodoro timer, notes, and 8 themes built in. Sub-100ms load. Free forever. Zero tracking."` (128 chars). Optimized for entity density ("Pomodoro timer" > "Pomodoro", "8 themes" > "custom themes", "Sub-100ms" > "Fast").
-*   **Long Description:** Semantic long description rewritten with 150-word hook, implicit "Momentum alternative" entity clustering, 12 search engines listed (including Gemini, ChatGPT, Claude, Perplexity, Grok, DeepSeek), per-permission justification block, and Clipboard History feature. Saved to `store/cws_long_description.txt`. Copy-paste into the Developer Dashboard at submission time.
+*   **Long Description:** Semantic long description aligned with implemented `v1.3.2` features: Google Search + 6 AI destinations (Gemini, ChatGPT, Claude, Perplexity, Grok, DeepSeek), Task Manager, Pomodoro Timer (start/end chimes), Quick Notes + right-click web clipper, Tab Manager, Extensions Panel, 8 themes, local/URL/YouTube wallpapers, and per-permission justification block. Saved to `store/cws_long_description.txt`. Copy-paste into the Developer Dashboard at submission time.
 
 ### Compliance & Legal
 *   **Privacy Policy:** NLP-optimized privacy policy at `PRIVACY_POLICY.md`. Contains 12-category explicit data denial list, per-permission justification table with "Data Transmission" column (7 static + 2 optional + host permissions), Google-mandated Limited Use compliance string (§6), and GitHub Pages hosting infrastructure disclaimer (§10). Synchronized 1:1 against `manifest.json`.
-*   **MIT License:** Standard MIT license file created at `LICENSE` (copyright 2026, Shreyash Gupta). README badge now links to a real file.
+*   **GNU General Public License v3 (GPL-3):** The repository is licensed under GPL-3.
 *   **Manifest V3 Compliance:** Extension is natively MV3 — `"manifest_version": 3` confirmed.
 
 ### Code Cleanup
@@ -27,7 +27,7 @@ To ensure **Acrylic** reaches the maximum number of users globally and optimizes
 *   **`store/` directory** created for CWS submission reference materials — gitignored so it never ships in the extension package.
 
 ### Launch Preparation
-*   **Featured Badge Pitch:** Self-nomination narrative drafted and saved to `store/featured_badge_pitch.txt`. Highlights MV3 cold-start solution, zero-paywall architecture, sub-100ms load, and MIT license.
+*   **Featured Badge Pitch:** Self-nomination narrative drafted and saved to `store/featured_badge_pitch.txt`. Highlights MV3 cold-start solution, zero-paywall architecture, sub-100ms load, and GPL-3 license.
 
 ### Tier 1 Geo-Optimization (v1.0)
 *   **Declarative Locale & Bidi:** Created `_locales/en/messages.json` (empty `{}` stub) and added `"default_locale": "en"` to `manifest.json`. HTML now uses `lang="__MSG_@@ui_locale__" dir="__MSG_@@bidi_dir__"` — Chrome injects the user's locale and text direction *before HTML parsing*, enabling correct screen reader pronunciation, browser auto-translation, and the `[dir="rtl"]` CSS selectors for Arabic/Hebrew. Zero runtime JS needed.
@@ -59,6 +59,142 @@ tabs, declarativeNetRequestWithHostAccess
 
 ---
 
+## 📦 PACKAGING & BUILD PROCEDURES
+
+### Active Release Scope
+> **🔴 Chrome-First Scope Active:** Acrylic `v1.3.2` (and upcoming `v2` development) is tested and packaged Chrome-first. Firefox remains synchronized via `manifest_firefox.json` at `1.3.2`, while Firefox Add-ons (AMO) packaging is executed on explicit request only.
+
+### Dual-Manifest Differences
+Acrylic ships two extension packages from the same codebase:
+- **Chrome / Edge / Brave (CWS / Edge Add-ons):** Uses `manifest.json` (active default).
+- **Firefox (AMO):** Uses `manifest_firefox.json` (renamed to `manifest.json` inside the archive).
+
+| Property | `manifest.json` (Chrome) | `manifest_firefox.json` (Firefox) |
+|---|---|---|
+| Background | `"service_worker": "background.js"` | `"scripts": ["background.js"]` |
+| `offscreen` permission | ✅ Present | ❌ Not supported by Firefox MV3 |
+| `tabs` permission | `optional_permissions` | Static `permissions` |
+| `declarativeNetRequestWithHostAccess` | Optional | ❌ Not present |
+| YouTube host permissions | `optional_host_permissions` | ❌ Not present |
+| Gecko extension ID | `acrylic@shreyash.gupta` | `acrylic-newtab@shreyashgupta.dev` |
+| Gecko `strict_min_version` | `109.0` | `142.0` |
+
+### 1. Canonical Packaging (`tar.exe` — Forward-Slash Strictness)
+
+Use Windows native `tar.exe` from the `Acrylic` repository root so archive entries always use forward slashes (`/`) and never leave ZIPs inside the repository:
+
+```powershell
+tar.exe -a -c -f "D:\Acrylic Versions\Acrylic_v1.3.2_release_candidate.zip" manifest.json newtab.html newtab.js newtab.css background.js offscreen.html offscreen.js icon-paths.json LICENSE PRIVACY_POLICY.md _locales css icons modules onboarding panels settings sounds
+```
+
+> Never use PowerShell `Compress-Archive` for extension release ZIPs.
+
+### 2. PowerShell Script — Build Chrome ZIP (Alternative)
+
+```powershell
+$source = "c:\Users\shrey\IdeaProjects\Acrylic\Acrylic"
+$dest   = "D:\Acrylic Versions\Acrylic_vX.X.X.zip"
+
+if (Test-Path $dest) { Remove-Item $dest -Force }
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [System.IO.Compression.ZipFile]::Open($dest, [System.IO.Compression.ZipArchiveMode]::Create)
+
+$includes = @("_locales","css","icons","modules","onboarding","panels","settings","sounds",
+              "background.js","newtab.css","newtab.html","newtab.js","manifest.json",
+              "offscreen.html","offscreen.js","icon-paths.json","LICENSE","PRIVACY_POLICY.md")
+
+foreach ($item in $includes) {
+  $full = Join-Path $source $item
+  if (Test-Path $full -PathType Container) {
+    Get-ChildItem $full -Recurse -File | ForEach-Object {
+      $entry = $_.FullName.Substring($source.Length + 1).Replace('\','/')
+      [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$_.FullName,$entry,[System.IO.Compression.CompressionLevel]::Optimal)|Out-Null
+    }
+  } else {
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$full,$item,[System.IO.Compression.CompressionLevel]::Optimal)|Out-Null
+  }
+}
+
+$zip.Dispose()
+Write-Host "Chrome zip: $([math]::Round((Get-Item $dest).Length/1KB,1)) KB"
+```
+
+### 3. PowerShell Script — Build Firefox ZIP (On-Request Only)
+
+```powershell
+$source = "c:\Users\shrey\IdeaProjects\Acrylic\Acrylic"
+$dest   = "D:\Acrylic Versions\acrylic-firefox-vX.X.X.zip"
+
+if (Test-Path $dest) { Remove-Item $dest -Force }
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [System.IO.Compression.ZipFile]::Open($dest, [System.IO.Compression.ZipArchiveMode]::Create)
+
+$includes = @("_locales","css","icons","modules","onboarding","panels","settings","sounds",
+              "background.js","newtab.css","newtab.html","newtab.js",
+              "offscreen.html","offscreen.js","icon-paths.json","LICENSE","PRIVACY_POLICY.md")
+
+foreach ($item in $includes) {
+  $full = Join-Path $source $item
+  if (Test-Path $full -PathType Container) {
+    Get-ChildItem $full -Recurse -File | ForEach-Object {
+      $entry = $_.FullName.Substring($source.Length + 1).Replace('\', '/')
+      [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $entry,
+        [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    }
+  } else {
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $full, $item,
+      [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+  }
+}
+
+# MANDATORY: Include manifest_firefox.json AS manifest.json
+[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+  $zip, "$source\manifest_firefox.json", "manifest.json",
+  [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+
+$zip.Dispose()
+Write-Host "Firefox zip: $([math]::Round((Get-Item $dest).Length/1KB,1)) KB"
+```
+
+### 4. ZIP Validation & Strict Size Limits
+
+| Package | Expected Size | Max Limit |
+|---|---|---|
+| Chrome ZIP | ~330–375 KB | < 500 KB |
+| Firefox ZIP | ~330–375 KB | < 500 KB |
+
+If either ZIP exceeds **500 KB**, it almost certainly contains development-only directories (`archive/`, `docs/`, `src/`, `tests/`, `scripts/`, or promo `assets/`) and must be rebuilt.
+
+**Mandatory Post-Build Verification:**
+1. Run `npm test` and `node --check` on all shipped `.js` files.
+2. Verify `manifest.json` inside the archive matches the target version (`1.3.2`), uses `__MSG_` placeholders, and contains no `"search"` permission.
+3. Verify `icon-paths.json` is at the archive root with all 50 Quick Links keys.
+4. For Firefox ZIPs, verify `manifest.json` inside the archive contains `"scripts": ["background.js"]` (NOT `service_worker`) and gecko ID `acrylic-newtab@shreyashgupta.dev`.
+5. Paths inside the archive use forward slashes (`/`), not backslashes (`\`).
+6. Total archive size is strictly under 500 KB.
+
+---
+
+## 📋 RELEASE VERSION & STORE SYNCHRONIZATION CHECKLIST
+
+Before packaging a release ZIP for submission:
+
+1. **Bump Version:** Update `version` in `manifest.json`, `manifest_firefox.json`, and `package.json` simultaneously.
+2. **Update `docs/CHANGELOG.md`:** Prepend a new `## vX.X.X — YYYY-MM-DD` entry following Keep-a-Changelog conventions (`### Improvements`, `### Bug Fixes`, `### Data Integrity`, `### Privacy and Security`, `### Maintenance`).
+3. **Update In-App Release Notes:** Update `RELEASE_NOTES` in `modules/release-notes.js` (shared by `modules/update-banner.js` and `modules/whats-new.js`).
+4. **Update `README.md`:** Update version badge, TOC, and "What's New" section, ensuring no unimplemented features are advertised.
+5. **Update `PRIVACY_POLICY.md`:** Bump the "Last Updated" date and verify all storage, network, and permission disclosures match code.
+6. **Update Store Listings:** Verify `store/cws_long_description.txt` and `docs/LAUNCH_ASSETS.md` match implemented features and permissions.
+7. **Run Verification:** Run `npm test`, `node --check`, mojibake scan, and manifest/asset checks.
+8. **Verify Package Inclusions:** Ensure runtime folders (`_locales`, `css`, `icons`, `modules`, `onboarding`, `panels`, `settings`, `sounds`) and root files (`background.js`, `newtab.css`, `newtab.html`, `newtab.js`, `manifest.json`, `offscreen.html`, `offscreen.js`, `icon-paths.json`, `LICENSE`, `PRIVACY_POLICY.md`) are present.
+9. **Verify Package Exclusions:** Ensure `archive/`, `docs/`, `tests/`, `scripts/`, `assets/`, `store/`, `wallpapers/`, `manifest_firefox.json` (in Chrome ZIP), and `.git/` are excluded.
+10. **Verify ZIP Size:** Ensure final ZIP in `D:\Acrylic Versions\` is strictly under 500 KB and uses forward slashes (`/`).
+11. **Git Commit & Push Synchronization (when ready to publish):** Follow mandatory rule in `.agents/AGENTS.md` §17 (commit + push + verify local HEAD matches `origin/main`).
+
+---
+
 ## ⏳ REMAINING TASKS — BEFORE CWS SUBMISSION
 
 These must be done before you click "Publish" in the Developer Dashboard. **All items are non-code — visual assets and Dashboard configuration only.**
@@ -76,8 +212,8 @@ These are uploaded directly to the Developer Dashboard — not part of the codeb
 *   **Screenshots (1280×800) — 5 required, full-bleed, zero padding:**
     1.  **Hero Shot:** Full dashboard on `carbon` or `deep-blue` theme — clock, greeting, search bar, sidebar dock, bottom row. Annotation: "Premium Glassmorphism Dashboard" (40px Geist)
     2.  **Productivity Suite:** Quick Tools panel open showing Tasks with scribble-strike completion. Annotation: "Built-In Productivity Suite"
-    3.  **Quick Links Dock:** Sidebar dock + Manage panel with 50-app preset library visible. Annotation: "50+ App Presets · Drag to Reorder"
-    4.  **Pomodoro Focus:** Timer panel active mid-session with ambient sound selector visible. Annotation: "Integrated Pomodoro Timer"
+    3.  **Quick Links Dock:** Sidebar dock + Manage panel with 50-app preset library visible. Annotation: "50 App Presets · Drag to Reorder"
+    4.  **Pomodoro Focus:** Timer panel active mid-session with circular progress ring, countdown, and daily session counter visible. Annotation: "Integrated Pomodoro Timer"
     5.  **Theme Showcase:** 2×4 grid composite of all 8 themes, or `aurora` theme with search bar. Annotation: "8 Premium Themes"
 *   **Small Promo Tile (440×280):** Aurora/Synthwave gradient, "Acrylic" in Geist 48px, subtitle 22px. No UI mockups — too small.
 *   **Marquee Image (1400×560):** Center safe zone = **980×336 px**. Dead zones: top 56px (breadcrumbs), bottom 112px (install button), left/right 210px (bleed). Place logotype + hero mockup in center safe zone only.
@@ -118,10 +254,9 @@ The CWS algorithm heavily rewards "Install Velocity" — the rate of installs in
 2.  **Launch Day Blast:** Post the Web Store link simultaneously to:
     *   Reddit: `r/chrome_extensions`, `r/productivity`, `r/browsers`
     *   Product Hunt (coordinate launch at 12:01 AM PST for maximum 24-hour window)
-    *   Hacker News: `Show HN: Acrylic – A native MV3, local-first New Tab dashboard`
     *   Twitter/X
 3.  **Review Seeding:** Have beta testers install and leave detailed 5-star reviews specifying *why* they like it. Early positive reviews push Acrylic up the organic search ladder.
-4.  **Reply to every comment** on Product Hunt and HN within 15 minutes — high reply velocity is an algorithmic signal.
+4.  **Reply to every comment** on Product Hunt within 15 minutes — high reply velocity is an algorithmic signal.
 5.  **Performance Comparison Video:** Record a 15-second split-screen video showing Acrylic's instant load vs. a legacy competitor (use Chrome DevTools Performance tab). Post as a short-form video on Twitter/X, Reddit, and YouTube Shorts. Visual proof of sub-100ms load time is inherently viral.
 6.  **SRM University Outreach:** Pitch Acrylic to local hackathon groups (Hack4Good, Tensor'26, Beyond Hack) and CS cohorts at SRM as the ultimate distraction-free student dashboard. Target GDSC SRM and GitHub Community SRM Discord servers for beta testing and early reviews.
 
@@ -175,13 +310,6 @@ Once a landing page/website exists:
 *   Add an `llms.txt` file to the website root for AI model consumption
 *   Use question-based headers (e.g., "What features does Acrylic include?") for LLM pattern-matching
 
-### 12. Generative Engine Optimization (GEO)
-Once a landing page/website exists:
-*   Do not block AI crawlers (`GPTBot`, `ClaudeBot`, `PerplexityBot`) in `robots.txt`
-*   Implement `SoftwareApplication` and `FAQPage` JSON-LD schema markup
-*   Add an `llms.txt` file to the website root for AI model consumption
-*   Use question-based headers (e.g., "What features does Acrylic include?") for LLM pattern-matching
-
 ### 13. In-App Virality — "Share Your Setup" (v2.5)
 *   Build a "Take a Snapshot" button using HTML Canvas
 *   Export branded screenshots with "Made with Acrylic ✦" watermark
@@ -211,7 +339,7 @@ The following ideas were evaluated during the v1.0 launch planning cycle and **e
 ### A. Referral Tracking & Gated Themes
 *   **Concept:** Unlock exclusive themes (e.g., "Jet Black Matte", "Neon Synthwave") when a user successfully refers 3+ peers to install Acrylic. Use a lightweight referral tracking mechanism (e.g., GrowSurf) to count installs.
 *   **Why Deferred:** Referral tracking **requires an external server** to correlate referrer → referee install events. This directly violates:
-    *   `AGENTS.md` Rule 3 — "No unauthorized external requests"
+    *   `.agents/AGENTS.md` §2 — "No unauthorized external requests"
     *   `PRIVACY_POLICY.md` — "Acrylic does not collect, transmit, or sell any user data. Period."
     *   `store/cws_long_description.txt` — "No accounts. No cloud sync. No analytics. No tracking."
     *   `store/featured_badge_pitch.txt` — "Features that leading competitors charge $40/year for are included free — permanently."
@@ -219,7 +347,7 @@ The following ideas were evaluated during the v1.0 launch planning cycle and **e
 
 ### B. Paid Acquisition — Google Ads Competitor Conquesting
 *   **Concept:** Bid on competitor-adjacent search terms (e.g., "Momentum alternative", "Tabliss with task manager") to capture high-intent users actively seeking alternatives.
-*   **Why Deferred:** Premature and expensive for v1.0. Competitor conquesting incurs high CPCs due to low initial relevancy scores. The indie/privacy brand positioning is better served by organic community-driven growth (Reddit, HN, Product Hunt) in the first 6 months.
+*   **Why Deferred:** Premature and expensive for v1.0. Competitor conquesting incurs high CPCs due to low initial relevancy scores. The indie/privacy brand positioning is better served by organic community-driven growth (Reddit, Product Hunt) in the first 6 months.
 *   **Revisit Condition:** Only after organic growth plateaus (6+ months post-launch) and there is a validated conversion funnel (landing page + comparison matrix + CWS listing) to route paid traffic through. Sending ads to a generic CWS listing wastes budget.
 
 ### C. Non-Financial Viral Loop Mechanics

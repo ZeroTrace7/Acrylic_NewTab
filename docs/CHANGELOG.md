@@ -8,6 +8,42 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## v1.3.2 — 2026-12-08
+
+*Focus: Improved release notification & What's New experience, Pomodoro history persistence, Notes clipper & restore UX reliability, and release hygiene.*
+
+> **Release Context:** `v1.3.2` is the first Chrome Web Store release following `v1.2.4` and bundles the unpublished `v1.2.5` reliability fixes alongside the subsequent `v1.3.2` improvements below.
+
+### Improvements
+- **Redesigned Release Notification & Reliable Update Detection (`v1.3.2`)** — Rebuilt `modules/update-banner.js` as a `420px` rectangular glass notification positioned clear of dashboard widgets across desktop (`1280×800`, `1366×768`) and mobile (`390×844`, `375×812`) viewports, featuring smooth entrance (`500ms`) and exit (`300ms`) transitions (`cubic-bezier(0.22, 1, 0.36, 1)`), duplicate-click locking during exit, immediate `acrylicUpdateReady` persistence in `background.js` (`chrome.runtime.onInstalled`), `acrylicUpdateDismissedVersion` tracking via `Store.setMany()`, `Store.onChange` multi-tab dismissal synchronization, non-destructive missing-notes preservation, `#update-banner-mount` Zen Mode coordination (`css/zen.css`), ARIA live announcements, and `prefers-reduced-motion: reduce` non-blocking visibility and immediate removal.
+- **Centralized Release Notes & Polished What's New Modal** — Consolidated versioned release notes into `modules/release-notes.js` and shared `openWhatsNew()` in `modules/whats-new.js` (connected to both the update notification's `What's New →` action and `settings/settings.js`), refining `.whats-new-overlay` and `.whats-new-box` opacity/scale transitions (`css/components.css`), scoped `Escape` dismissal, and focus restoration.
+- **Glassmorphic Backup Restore Confirmation** — Replaced the native browser `confirm()` dialog during backup import with a custom glassmorphic `glassConfirm()` modal featuring keyboard focus, backdrop click cancel, and scoped `Escape` handling (`settings/settings.js`).
+- **Chrome & Firefox Manifest / Locale Normalization** — Synchronized `manifest.json` and `manifest_firefox.json` at `1.3.2` using `__MSG_extName__` and `__MSG_extDescription__` placeholders driven by `_locales/en/messages.json`.
+
+### Bug Fixes
+- **Pomodoro Local-Date Midnight Rollover** — Replaced UTC date keys (`toISOString().split('T')[0]`) with local-calendar `getLocalDateString()` across `modules/storage.js` and `background.js`, preventing premature or delayed day resets in non-UTC timezones.
+- **Backup Restore Escape & File-Picker Cancellation** — Guarded the Settings modal `Escape` handler when the restore confirmation dialog or What's New overlay is open, and added `input.addEventListener('cancel', ...)` (plus empty-selection cleanup) in `importData()` so cancelling the file picker resets the `Import Your Data` button cleanly (`settings/settings.js`).
+- **Context-Menu Notes Web Clipper** — Removed the redundant `'note_'` ID prefix (`id = Date.now()`) so right-click clipped notes save under `note_<id>` rather than `note_note_<id>`, and added null-safe `tab?.title` handling (`background.js`).
+- **IPv4 `getFriendlyName()` Parsing** — Fixed IPv4 URL label generation in `modules/utils.js` to return the first octet (e.g., `"192"` for `192.168.1.1`) instead of the second octet.
+- **Tracked Quick Links Icon Library (`icon-paths.json`)** — Removed `icon-paths.json` from `.gitignore` and tracked all 50 Quick Links monochrome SVG paths in source control so preset icons resolve reliably at runtime.
+
+### Data Integrity
+- **Pomodoro 30-Day Daily History Archival** — Completed focus sessions and day rollovers now archive prior-day counts into `pomodoroHistory` capped at `MAX_POMODORO_HISTORY` (30 days), deduplicated by date (retaining the highest count) and sorted newest-first (`modules/storage.js`).
+- **State Preservation Across Updates & Restarts** — `resolveInstalledPomodoroState()` preserves today's session count and active timer state across extension updates and reloads (including upgrades from `v1.2.4` where `pomodoroHistory` is `undefined`) while archiving stale previous-day stats instead of discarding them.
+- **Pure Read-Only `Store.getDailyStats()`** — Kept `Store.getDailyStats()` strictly read-only without side-effect storage writes while reporting `{ date: today, count: 0 }` when stored stats belong to a previous local date.
+
+### Privacy and Security
+- **Privacy Policy Synchronization (`PRIVACY_POLICY.md`)** — Updated disclosures to document local `IndexedDB` (`acrylic-media`) storage and cleanup for uploaded wallpaper media, external Google Fonts stylesheet requests (`fonts.googleapis.com` / `fonts.gstatic.com`), HTML5 Audio chime playback in the offscreen document, direct Google Web Search navigation, and removal of the unmounted clipboard history mention from Section 2.
+- **Zero-Permission Search Preserved** — Confirmed `"search"` permission remains absent from both Chrome and Firefox manifests.
+
+### Maintenance
+- **Legacy & Obsolete Script Removal** — Deleted the unused legacy `src/` directory and the tracked `fix-innerhtml.js` migration script (now gitignored) to eliminate dead code and prevent SVG/DOM regressions.
+- **Source Comment Encoding Fix** — Fixed 5 UTF-8 mojibake comment sequences in `modules/quicklinks.js`.
+- **Automated Test & Audit Suites** — Configured `package.json` (`1.3.2`) with `npm test` (`node --test tests/*.test.js`), added `tests/pomodoro-history.test.js` (11 timezone, rollover, cap, and v1.2.4 upgrade tests), added `tests/update-notification.test.js` (10 upgrade-detection, dismissal, multi-tab sync, What's New, reduced-motion, and v1.2.4 compatibility tests), and added `tests/release-audit.test.js` validating manifests, imports, assets, 50 icon keys, 8 theme selectors, URL utilities, and zero Pro/telemetry defaults.
+- **Release & Compliance Documentation** — Aligned `README.md`, `docs/Launching.md`, `docs/LAUNCH_ASSETS.md`, and `store/featured_badge_pitch.txt` with verified `v1.3.2` functionality; added `docs/PLATFORM_RESILIENCE.md` as a post-v2 compliance checklist.
+
+---
+
 ## v1.2.5 — 2026-09-06
 
 *Focus: Production reliability, internationalization readiness, and zero-debt codebase hygiene.*

@@ -1,5 +1,6 @@
 import { safeInject } from '../modules/utils.js';
 import { Prefs } from '../modules/storage.js';
+import { openWhatsNew } from '../modules/whats-new.js';
 import { setTheme, setWallpaper, clearWallpaper, setGrain, getAvailableThemes, setWallpaperAppearance, getCurrentTheme, LOCAL_VIDEO_SENTINEL } from '../modules/background.js';
 import { saveVideoBlob, deleteVideoBlob, hasVideoBlob } from '../modules/video-store.js';
 import { toast } from '../modules/toast.js';
@@ -243,84 +244,7 @@ function slider(label, value, min, max, step, unit, oninput) {
 }
 
 // ── About & Support helpers ─────────────────────────────
-
-const CHANGELOG = [
-  { icon: '🎨', text: 'Glassmorphism 2.0 UI — 8 premium themes' },
-  { icon: '⏱️', text: 'Pomodoro Timer with ambient sounds' },
-  { icon: '📝', text: 'Notes panel with rich text support' },
-  { icon: '🔗', text: 'Quick Links with drag-to-reorder' },
-  { icon: '✅', text: 'Smart To-Do list with scribble strike' },
-  { icon: '🗂️', text: 'Tabs manager with live sync' },
-  { icon: '📋', text: 'Clipboard history — last 20 items' },
-  { icon: '🔍', text: 'Search history with instant filter' },
-  { icon: '🖼️', text: 'Wallpaper support — image URL + YouTube' },
-  { icon: '🎛️', text: 'Layout editor — drag any widget' },
-  { icon: '🧩', text: 'Extensions manager panel' },
-  { icon: '✨', text: 'Onboarding flow for new users' },
-];
-
-function openWhatsNew() {
-  const overlay = document.createElement('div');
-  overlay.className = 'whats-new-overlay';
-  overlay.setAttribute('role', 'dialog');
-  overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', "What's New in Acrylic");
-
-  const box = document.createElement('div');
-  box.className = 'whats-new-box';
-  box.onclick = (e) => e.stopPropagation();
-
-  const hdr = document.createElement('div');
-  hdr.className = 'whats-new-header';
-
-  const htitle = document.createElement('div');
-  htitle.className = 'whats-new-title';
-  safeInject(htitle, `<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>What's New`);
-
-  const hbadge = document.createElement('div');
-  hbadge.className = 'whats-new-version';
-  hbadge.textContent = `v${chrome.runtime.getManifest().version}`;
-
-  const hclose = document.createElement('button');
-  hclose.type = 'button';
-  hclose.className = 'whats-new-close';
-  hclose.setAttribute('aria-label', 'Close');
-  safeInject(hclose, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`);
-
-  hdr.append(htitle, hbadge, hclose);
-
-  const list = document.createElement('div');
-  list.className = 'whats-new-list';
-  CHANGELOG.forEach((item) => {
-    const row = document.createElement('div');
-    row.className = 'whats-new-item';
-    const em = document.createElement('span');
-    em.className = 'whats-new-item-icon';
-    em.textContent = item.icon;
-    em.setAttribute('aria-hidden', 'true');
-    const txt = document.createElement('span');
-    txt.className = 'whats-new-item-text';
-    txt.textContent = item.text;
-    row.append(em, txt);
-    list.appendChild(row);
-  });
-
-  box.append(hdr, list);
-  overlay.appendChild(box);
-
-  const dismiss = () => {
-    overlay.classList.remove('is-open');
-    overlay.addEventListener('transitionend', () => overlay.remove(), { once: true });
-    document.removeEventListener('keydown', wnKeyHandler);
-  };
-  const wnKeyHandler = (e) => { if (e.key === 'Escape') dismiss(); };
-  overlay.addEventListener('click', dismiss);
-  hclose.addEventListener('click', (e) => { e.stopPropagation(); dismiss(); });
-  document.addEventListener('keydown', wnKeyHandler);
-
-  document.body.appendChild(overlay);
-  requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add('is-open')));
-}
+// Release notes and openWhatsNew() live in modules/release-notes.js & modules/whats-new.js.
 
 async function exportData() {
   const [syncData, localData] = await Promise.all([
@@ -351,7 +275,7 @@ async function importData() {
     input.style.display = 'none';
     input.addEventListener('change', async () => {
       const file = input.files?.[0];
-      if (!file) { resolve(false); return; }
+      if (!file) { input.remove(); resolve(false); return; }
       try {
         const text = await file.text();
         const data = JSON.parse(text);
@@ -382,6 +306,10 @@ async function importData() {
       } finally {
         input.remove();
       }
+    });
+    input.addEventListener('cancel', () => {
+      input.remove();
+      resolve(false);
     });
     document.body.appendChild(input);
     input.click();
@@ -429,7 +357,7 @@ function buildAboutSection() {
   wnCard.type = 'button';
   wnCard.className = 'about-card about-card-sm';
   wnCard.setAttribute('aria-label', "See what's new in Acrylic");
-  wnCard.onclick = openWhatsNew;
+  wnCard.onclick = () => openWhatsNew({ triggerEl: wnCard });
   const wnIcon = mkAboutIcon(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`, 'about-icon-amber');
   const wnCopy = document.createElement('div');
   const wnTitle = document.createElement('div'); wnTitle.className = 'about-card-sm-title'; wnTitle.textContent = "What's New";
@@ -1351,7 +1279,12 @@ async function openSettings(callback) {
       modalEl.setAttribute('aria-hidden', 'false');
     });
   });
-  escHandler = (e) => { if (e.key === 'Escape') closeSettings(); };
+  escHandler = (e) => {
+    if (e.key === 'Escape') {
+      if (confirmDialogEl || document.querySelector('.whats-new-overlay.is-open')) return;
+      closeSettings();
+    }
+  };
   document.addEventListener('keydown', escHandler);
   themeChangedHandler = () => {
     prefs.theme = getCurrentTheme();

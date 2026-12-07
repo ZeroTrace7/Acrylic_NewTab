@@ -143,6 +143,19 @@ function isValidDateString(value) {
 }
 
 /**
+ * Formats a Date as a local-calendar YYYY-MM-DD string.
+ * Uses local year/month/day getters so midnight rollover matches the user's clock.
+ */
+export function getLocalDateString(date = new Date()) {
+  const parsed = date instanceof Date ? date : new Date(date);
+  const target = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  const year = target.getFullYear();
+  const month = String(target.getMonth() + 1).padStart(2, '0');
+  const day = String(target.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
  * Normalizes a pomodoroHistory array: filters valid { date, count } records,
  * deduplicates by date (keeping the highest count), sorts newest-first,
  * and caps at MAX_POMODORO_HISTORY (30) entries.
@@ -180,7 +193,7 @@ export function archiveDailyStatsToHistory(history, dailyStats) {
  * Computes updated dailyStats and pomodoroHistory when a focus session finishes.
  * Archives stale dailyStats if from a previous day before starting today's count at 1.
  */
-export function completePomodoroDaySession(dailyStats, history, today = new Date().toISOString().split('T')[0]) {
+export function completePomodoroDaySession(dailyStats, history, today = getLocalDateString()) {
   const isToday = dailyStats?.date === today;
   const prevCount = Math.max(0, Math.floor(Number(dailyStats?.count)) || 0);
   return {
@@ -192,7 +205,7 @@ export function completePomodoroDaySession(dailyStats, history, today = new Date
 /**
  * Computes updated dailyStats and pomodoroHistory for the midnight dailyReset alarm.
  */
-export function resetPomodoroDayStats(dailyStats, history, today = new Date().toISOString().split('T')[0]) {
+export function resetPomodoroDayStats(dailyStats, history, today = getLocalDateString()) {
   const pomodoroHistory = archiveDailyStatsToHistory(history, dailyStats);
   return {
     dailyStats: { date: today, count: 0 },
@@ -204,7 +217,7 @@ export function resetPomodoroDayStats(dailyStats, history, today = new Date().to
  * Resolves timerState, dailyStats, and pomodoroHistory on extension install or update.
  * Preserves today's count on update; archives stale dailyStats if from a previous day.
  */
-export function resolveInstalledPomodoroState(timerState, dailyStats, history, today = new Date().toISOString().split('T')[0]) {
+export function resolveInstalledPomodoroState(timerState, dailyStats, history, today = getLocalDateString()) {
   const isToday = dailyStats?.date === today;
   const prevCount = Math.max(0, Math.floor(Number(dailyStats?.count)) || 0);
   return {
@@ -318,7 +331,7 @@ export const Store = {
 
   /** Gets today's pomodoro stats, returning a fresh { date, count: 0 } if stored date doesn't match today. */
   async getDailyStats() {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateString();
     const result = await chrome.storage.local.get('dailyStats');
     const stored = result.dailyStats;
     if (stored && stored.date === today) return stored;
@@ -373,6 +386,11 @@ export const Store = {
   /** Sets any key/value pair in local storage. */
   async set(key, value) {
     await chrome.storage.local.set({ [key]: value });
+  },
+
+  /** Sets multiple key/value pairs in local storage atomically. */
+  async setMany(obj) {
+    await chrome.storage.local.set(obj);
   },
 
   /** Listens for local storage changes and calls callback with flattened {key: newValue} pairs. */

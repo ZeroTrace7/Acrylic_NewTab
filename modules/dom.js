@@ -131,6 +131,10 @@ export const DOM = {
     return document.getElementById('onboarding-mount');
   },
 
+  get updateBannerMount() {
+    return document.getElementById('update-banner-mount');
+  },
+
   get settingsModalMount() {
     return document.getElementById('settings-modal-mount');
   },

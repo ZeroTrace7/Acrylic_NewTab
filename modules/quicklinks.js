@@ -1003,7 +1003,7 @@ function openManagePanel() {
   // Top: vertically centered in viewport
   const topPos = Math.max(16, (window.innerHeight - panelH) / 2);
 
-  // Apply â€” do NOT use cssText += as it appends and conflicts
+  // Apply — do NOT use cssText += as it appends and conflicts
   // Set each property individually
   panel.style.position = 'fixed';
   panel.style.left = `${leftPos}px`;
@@ -1338,7 +1338,7 @@ function buildManagePanel() {
   header.dataset.stagger = '0';
 
   const addedSection = buildManagePanelAddedSection();
-  // addedSection is a DocumentFragment â€” wrap children with stagger
+  // addedSection is a DocumentFragment — wrap children with stagger
   const addedWrapper = document.createElement('div');
   addedWrapper.classList.add('manage-panel-stagger');
   addedWrapper.dataset.stagger = '1';
@@ -1793,7 +1793,7 @@ function removeLink(id) {
   toast.info('Link removed');
 }
 
-/* â”€â”€ Premium Glassmorphism Tooltip Engine â”€â”€ */
+/* ── Premium Glassmorphism Tooltip Engine ── */
 let tooltipEl = null;
 let tooltipShowTimer = null;
 const TOOLTIP_DELAY_MS = 600;
@@ -1825,7 +1825,7 @@ function showTooltip(targetEl) {
   let left = rect.right + 12;
   let top = rect.top + (rect.height / 2);
 
-  // Viewport clamping â€” prevent overflow
+  // Viewport clamping — prevent overflow
   tip.style.left = '0px';
   tip.style.top = '0px';
   tip.classList.remove('visible');
@@ -1867,7 +1867,7 @@ function scheduleTooltip(targetEl, delay = TOOLTIP_DELAY_MS) {
 function initSidebarTooltips() {
   ensureTooltipNode();
 
-  // Event delegation on the sidebar grid â€” handles dynamic tile lifecycle
+  // Event delegation on the sidebar grid — handles dynamic tile lifecycle
   const sidebarGrid = DOM.sidebarGrid;
   if (sidebarGrid) {
     sidebarGrid.addEventListener('pointerenter', (e) => {

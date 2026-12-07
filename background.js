@@ -10,12 +10,14 @@
 /* Acrylic — background.js (service worker) */
 
 import {
+  getLocalDateString,
   completePomodoroDaySession,
   resetPomodoroDayStats,
   resolveInstalledPomodoroState,
 } from './modules/storage.js';
+import { resolveInstalledUpdateState } from './modules/release-notes.js';
 
-const TODAY = () => new Date().toISOString().split('T')[0];
+const TODAY = () => getLocalDateString();
 
 const MODE_DURATION = {
   pomodoro:   25 * 60,
@@ -237,6 +239,14 @@ chrome.notifications.onButtonClicked.addListener((notifId, btnIndex) => {
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   try {
+    // ── Persist update notification state immediately before unrelated async work ──
+    const currentVersion = chrome.runtime.getManifest().version;
+    const storedUpdateState = await chrome.storage.local.get('acrylicUpdateDismissedVersion');
+    const nextUpdateState = resolveInstalledUpdateState(details, currentVersion, storedUpdateState);
+    if (nextUpdateState) {
+      await chrome.storage.local.set(nextUpdateState);
+    }
+
     await syncYouTubeEmbedRefererRule();
     const { timerState, dailyStats, pomodoroHistory } = await chrome.storage.local.get([
       'timerState',
@@ -246,21 +256,6 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     await chrome.storage.local.set(
       resolveInstalledPomodoroState(timerState, dailyStats, pomodoroHistory, TODAY())
     );
-
-    // ── Update notification flag ────────────────────────────
-    if (details.reason === 'update') {
-      const currentVersion = chrome.runtime.getManifest().version;
-      const previousVersion = details.previousVersion;
-      if (currentVersion !== previousVersion) {
-        await chrome.storage.local.set({
-          acrylicUpdateReady: {
-            version: currentVersion,
-            previousVersion,
-            timestamp: Date.now(),
-          },
-        });
-      }
-    }
 
     await chrome.alarms.create('dailyReset', { when: new Date().setHours(24, 0, 0, 0), periodInMinutes: 1440 });
     await chrome.contextMenus.removeAll();
@@ -287,7 +282,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       const id = Date.now();
       const note = {
         id,
-        title: (tab.title || info.selectionText).slice(0, 50),
+        title: (tab?.title || info.selectionText).slice(0, 50),
         content: info.selectionText.trim(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
