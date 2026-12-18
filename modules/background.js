@@ -792,10 +792,18 @@ export async function setTheme(themeId) {
   const nextTheme = normalizeTheme(themeId);
   crossfadeTheme(nextTheme);
   await Prefs.set('theme', nextTheme);
+  bus.dispatchEvent(new CustomEvent('reviewSignal', { detail: { type: 'themeCustomized' } }));
 }
 
 export async function setWallpaper(url, blur = 0, darken = 0.3) {
-  return loadAndApplyWallpaper(url, blur, darken, { persist: true, silent: true, requestPermission: true, cinematic: true });
+  const appliedUrl = await loadAndApplyWallpaper(url, blur, darken, {
+    persist: true,
+    silent: true,
+    requestPermission: true,
+    cinematic: true,
+  });
+  bus.dispatchEvent(new CustomEvent('reviewSignal', { detail: { type: 'wallpaperApplied' } }));
+  return appliedUrl;
 }
 
 export function clearWallpaper() {

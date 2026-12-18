@@ -1,6 +1,7 @@
 import { safeInject } from '../modules/utils.js';
-import { Prefs } from '../modules/storage.js';
+import { Prefs, Store } from '../modules/storage.js';
 import { openWhatsNew } from '../modules/whats-new.js';
+import { getStoreReviewUrl, REVIEW_STATE_KEY } from '../modules/review-prompt.js';
 import { setTheme, setWallpaper, clearWallpaper, setGrain, getAvailableThemes, setWallpaperAppearance, getCurrentTheme, LOCAL_VIDEO_SENTINEL } from '../modules/background.js';
 import { saveVideoBlob, deleteVideoBlob, hasVideoBlob } from '../modules/video-store.js';
 import { toast } from '../modules/toast.js';
@@ -338,7 +339,10 @@ function buildAboutSection() {
   rateCard.className = 'about-card about-card-feature';
   rateCard.setAttribute('aria-label', 'Rate Acrylic on the Chrome Web Store');
   rateCard.onclick = () => {
-    window.open('https://chromewebstore.google.com/detail/cfoafjghblbnolmmkglboeddfpohjihi/reviews', '_blank', 'noopener');
+    const nextState = { status: 'rated', dismissCount: 0, updatedAt: Date.now() };
+    Prefs.set(REVIEW_STATE_KEY, nextState).catch(() => {});
+    Store.set(REVIEW_STATE_KEY, nextState).catch(() => {});
+    window.open(getStoreReviewUrl(), '_blank', 'noopener');
   };
   const rateIcon = document.createElement('div');
   rateIcon.className = 'about-card-feature-icon';

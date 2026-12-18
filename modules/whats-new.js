@@ -23,7 +23,7 @@ export function openWhatsNew({ version, triggerEl } = {}) {
 
   const manifestVersion = (typeof chrome !== 'undefined' && chrome.runtime?.getManifest)
     ? chrome.runtime.getManifest().version
-    : '1.3.2';
+    : '1.3.3';
   const targetVersion = version || manifestVersion;
   const notes = getWhatsNewNotes(targetVersion);
   const items = Array.isArray(notes?.items) ? notes.items : [];

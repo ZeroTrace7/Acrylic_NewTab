@@ -21,9 +21,30 @@ import { openWhatsNew as defaultOpenWhatsNew } from './whats-new.js';
 
 const STYLE_ID = 'acrylic-update-banner-styles';
 const BOOT_STAGGER_DELAY_MS = 2200;
-const ENTER_ANIMATION_MS = 500;
-const DISMISS_ANIMATION_MS = 300;
+const ENTER_ANIMATION_MS = 460;
+const DISMISS_ANIMATION_MS = 220;
 const LIVE_CLEAR_BUFFER_MS = 16;
+
+const DEFAULT_RELEASE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>`;
+
+const RELEASE_ICONS = {
+  clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>`,
+  notes: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
+  backup: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  link: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+  palette: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="16" cy="10.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="14.5" cy="15" r="0.9" fill="currentColor" stroke="none"/><circle cx="9.5" cy="15" r="0.9" fill="currentColor" stroke="none"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  sliders: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>`,
+  zap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  sparkles: DEFAULT_RELEASE_ICON,
+};
+
+function getReleaseIconSvg(iconKey) {
+  if (typeof iconKey === 'string' && iconKey.trim() && iconKey.trim() in RELEASE_ICONS) {
+    return RELEASE_ICONS[iconKey.trim()];
+  }
+  return DEFAULT_RELEASE_ICON;
+}
 
 let activeBannerEl = null;
 let activeVersion = null;
@@ -43,14 +64,14 @@ function getCurrentManifestVersion(explicitVersion) {
   if (typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
     return chrome.runtime.getManifest().version;
   }
-  return '1.3.2';
+  return '1.3.3';
 }
 
 function prefersReducedMotion() {
   return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 }
 
-function isSuppressionActive() {
+export function isFloatingCardSuppressed() {
   const body = document.body;
   if (!body) return false;
   if (body.classList.contains('is-settings-open')) return true;
@@ -68,7 +89,7 @@ function isSuppressionActive() {
   return false;
 }
 
-function isBlockingOverlayOpen() {
+export function isBlockingOverlayOpen() {
   const body = document.body;
   if (!body) return false;
   if (body.classList.contains('zen-mode-active') || body.classList.contains('zen-mode-entering')) return true;
@@ -80,7 +101,7 @@ function isBlockingOverlayOpen() {
   );
 }
 
-function rectsOverlap(a, b, padding = 10) {
+export function rectsOverlap(a, b, padding = 10) {
   if (!a || !b || a.width === 0 || a.height === 0 || b.width === 0 || b.height === 0) return false;
   return !(
     a.right + padding <= b.left ||
@@ -90,7 +111,7 @@ function rectsOverlap(a, b, padding = 10) {
   );
 }
 
-function getVisibleRect(el) {
+export function getVisibleRect(el) {
   if (!(el instanceof HTMLElement)) return null;
   if (el.hidden || el.getAttribute('aria-hidden') === 'true') return null;
   const style = window.getComputedStyle?.(el);
@@ -104,7 +125,7 @@ function getVisibleRect(el) {
  * Repositions the compact notification cleanly around dock, clock, search, and corner controls
  * across desktop, tablet, and mobile viewports.
  */
-function positionBanner(card) {
+export function positionFloatingCard(card, { maxWidth = 420, minWidth = 320 } = {}) {
   if (!(card instanceof HTMLElement) || !card.isConnected) return;
 
   card.style.left = '';
@@ -138,18 +159,38 @@ function positionBanner(card) {
     card.style.top = `${topPos}px`;
     card.style.bottom = 'auto';
 
-    // Ensure card stays between clock-zone and middle-zone on mobile viewports
+    // Ensure card stays clear of middle-zone on mobile viewports
     const bannerRect = card.getBoundingClientRect?.();
     if (bannerRect && middleRect && rectsOverlap(bannerRect, middleRect, 6)) {
       const minTop = clockRect ? Math.round(clockRect.bottom + 6) : 12;
       const maxTop = Math.round(middleRect.top - bannerRect.height - 6);
-      const shiftedTop = Math.max(minTop, maxTop);
-      card.style.top = `${shiftedTop}px`;
+      if (maxTop >= minTop) {
+        card.style.top = `${maxTop}px`;
+      } else {
+        const bottomObstacles = [
+          getVisibleRect(document.getElementById('quicklinks-zone')),
+          getVisibleRect(document.getElementById('bottom-left-controls')),
+          getVisibleRect(document.getElementById('bottom-right-controls')),
+        ].filter(Boolean);
+        let bottomLimit = vh - margin;
+        for (const obs of bottomObstacles) {
+          bottomLimit = Math.min(bottomLimit, Math.round(obs.top - 8));
+        }
+        const belowMiddleTop = Math.round(middleRect.bottom + 8);
+        const bottomSafeTop = Math.round(bottomLimit - bannerRect.height);
+        if (bottomSafeTop >= belowMiddleTop) {
+          card.style.top = `${bottomSafeTop}px`;
+        } else {
+          const bottomOffset = Math.max(margin, vh - bottomLimit);
+          card.style.top = 'auto';
+          card.style.bottom = `${bottomOffset}px`;
+        }
+      }
     }
     return;
   }
 
-  const desktopWidth = Math.min(420, Math.max(280, vw - margin * 2));
+  const desktopWidth = Math.min(maxWidth, Math.max(280, vw - margin * 2));
   card.style.width = `${desktopWidth}px`;
   card.style.top = `${margin}px`;
   card.style.left = `${margin}px`;
@@ -160,9 +201,15 @@ function positionBanner(card) {
   // If left dock extends near top-left, shift right of dock when clock allows
   if (dockRect && rectsOverlap(bannerRect, dockRect, 8)) {
     const nextLeft = Math.round(dockRect.right + 12);
-    const fitsBeforeClock = !clockRect || (nextLeft + desktopWidth + 8 <= clockRect.left);
-    if (fitsBeforeClock && nextLeft + desktopWidth + margin <= vw) {
+    const maxWidthBeforeClock = clockRect
+      ? Math.floor(clockRect.left - 8 - nextLeft)
+      : (vw - nextLeft - margin);
+    const maxWidthInViewport = vw - nextLeft - margin;
+    const allowedWidth = Math.min(desktopWidth, maxWidthBeforeClock, maxWidthInViewport);
+
+    if (allowedWidth >= minWidth) {
       card.style.left = `${nextLeft}px`;
+      card.style.width = `${allowedWidth}px`;
     } else if (clockRect) {
       const belowClockTop = Math.round(clockRect.bottom + 12);
       const fitsAboveMiddle = !middleRect || (belowClockTop + bannerRect.height + 12 <= middleRect.top);
@@ -186,11 +233,15 @@ function positionBanner(card) {
   }
 }
 
+function positionBanner(card) {
+  positionFloatingCard(card, { maxWidth: 420, minWidth: 320 });
+}
+
 let suppressionRaf = 0;
 
 function syncSuppression() {
   if (!activeBannerEl || isDismissing) return;
-  const suppressed = isSuppressionActive();
+  const suppressed = isFloatingCardSuppressed();
   activeBannerEl.classList.toggle('is-suppressed', suppressed);
   activeBannerEl.setAttribute('aria-hidden', String(suppressed));
 }
@@ -242,7 +293,7 @@ function playDismissAndRemove(card) {
     btn.disabled = true;
   });
 
-  if (prefersReducedMotion()) {
+  if (prefersReducedMotion() || card.classList.contains('is-suppressed')) {
     removeBannerNode(card);
     return;
   }
@@ -290,101 +341,64 @@ export function getUpdateBannerStyles() {
       color: var(--text-primary, rgba(255, 255, 255, 0.92));
       font-family: var(--font-ui, 'Poppins', sans-serif);
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
       will-change: opacity, transform;
       transition:
-        opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-      animation: update-banner-in ${ENTER_ANIMATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        opacity 200ms cubic-bezier(0.4, 0, 0.2, 1),
+        transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+      animation: update-banner-in ${ENTER_ANIMATION_MS}ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     .update-banner.is-suppressed {
       opacity: 0;
-      transform: translateY(6px) scale(0.985);
+      transform: translate3d(0, 4px, 0) scale(0.985);
       pointer-events: none;
     }
 
     @keyframes update-banner-in {
       from {
         opacity: 0;
-        transform: translateY(12px) scale(0.982);
+        transform: translate3d(0, 10px, 0) scale(0.985);
       }
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translate3d(0, 0, 0) scale(1);
       }
     }
 
     .update-banner.dismissing {
       pointer-events: none;
-      animation: update-banner-out ${DISMISS_ANIMATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: update-banner-out ${DISMISS_ANIMATION_MS}ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
 
     @keyframes update-banner-out {
       from {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translate3d(0, 0, 0) scale(1);
       }
       to {
         opacity: 0;
-        transform: translateY(6px) scale(0.982);
+        transform: translate3d(0, -8px, 0) scale(0.982);
       }
     }
 
-    /* ── Header / Eyebrow ────────────────────────────────── */
-    .update-banner-top {
+    /* ── Header ──────────────────────────────────────────── */
+    .update-banner-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
+      gap: 12px;
+      margin-bottom: 3px;
     }
 
-    .update-banner-eyebrow-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .update-banner-accent {
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.26);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      color: #fbbf24;
-    }
-
-    .update-banner-accent svg {
-      width: 13px;
-      height: 13px;
-    }
-
-    .update-banner-eyebrow {
-      font-size: 0.7rem;
+    .update-banner-title {
+      font-size: 1.04rem;
       font-weight: 600;
-      letter-spacing: 0.03em;
-      color: var(--text-secondary, rgba(255, 255, 255, 0.75));
-      white-space: nowrap;
-    }
-
-    .update-banner-badge {
-      font-size: 0.62rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: rgba(251, 191, 36, 0.95);
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.24);
-      border-radius: 999px;
-      padding: 2px 7px;
-      line-height: 1.3;
-      flex-shrink: 0;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: var(--text-primary, rgba(255, 255, 255, 0.94));
+      margin: 0;
+      min-width: 0;
     }
 
     .update-banner-close {
@@ -392,7 +406,7 @@ export function getUpdateBannerStyles() {
       height: 32px;
       min-width: 32px;
       min-height: 32px;
-      margin: -4px -4px -4px 0;
+      margin: -4px -6px -4px 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -406,8 +420,8 @@ export function getUpdateBannerStyles() {
     }
 
     .update-banner-close svg {
-      width: 13px;
-      height: 13px;
+      width: 14px;
+      height: 14px;
     }
 
     .update-banner-close:hover {
@@ -416,20 +430,11 @@ export function getUpdateBannerStyles() {
       border-color: rgba(255, 255, 255, 0.14);
     }
 
-    /* ── Title & Subtitle ────────────────────────────────── */
-    .update-banner-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      line-height: 1.25;
-      color: var(--text-primary, rgba(255, 255, 255, 0.92));
-      margin-bottom: 2px;
-    }
-
     .update-banner-subtitle {
-      font-size: 0.74rem;
-      line-height: 1.38;
+      font-size: 0.77rem;
+      line-height: 1.42;
       color: var(--text-muted, rgba(255, 255, 255, 0.58));
-      margin-bottom: 10px;
+      margin: 0 0 9px 0;
     }
 
     /* ── Feature highlights ──────────────────────────────── */
@@ -437,50 +442,94 @@ export function getUpdateBannerStyles() {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      margin: 0 0 11px 0;
+      margin: 0 0 10px 0;
       padding: 0;
     }
 
     .update-banner-item {
       display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 6px 11px;
-      background: var(--glass-subtle, rgba(255, 255, 255, 0.04));
-      border: 1px solid;
-      border-color: rgba(255, 255, 255, 0.11) rgba(255, 255, 255, 0.04) rgba(255, 255, 255, 0.04) rgba(255, 255, 255, 0.11);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      border-radius: 10px;
-      font-size: 0.745rem;
-      line-height: 1.3;
-      color: var(--text-secondary, rgba(255, 255, 255, 0.82));
+      align-items: flex-start;
+      gap: 11px;
+      padding: 7px 2px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       opacity: 1;
-      transform: translateY(0);
-      animation: update-item-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transform: translate3d(0, 0, 0);
+      animation: update-item-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    .update-banner-item:nth-child(1) { animation-delay: 60ms; }
-    .update-banner-item:nth-child(2) { animation-delay: 110ms; }
-    .update-banner-item:nth-child(3) { animation-delay: 160ms; }
+    .update-banner-item:first-child {
+      padding-top: 3px;
+    }
+
+    .update-banner-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .update-banner-item:nth-child(1) { animation-delay: 50ms; }
+    .update-banner-item:nth-child(2) { animation-delay: 95ms; }
+    .update-banner-item:nth-child(3) { animation-delay: 140ms; }
 
     @keyframes update-item-in {
       from {
         opacity: 0;
-        transform: translateY(5px);
+        transform: translate3d(0, 4px, 0);
       }
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0);
       }
     }
 
     .update-banner-item-icon {
-      font-size: 0.85rem;
-      flex-shrink: 0;
       width: 18px;
-      text-align: center;
-      line-height: 1;
+      height: 18px;
+      margin-top: 1px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--text-secondary, rgba(255, 255, 255, 0.74));
+    }
+
+    .update-banner-item-icon svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .update-banner-item-icon.is-legacy-icon {
+      font-size: 0.88rem;
+      line-height: 1.2;
+    }
+
+    .update-banner-item-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .update-banner-item-title {
+      font-size: 0.79rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text-primary, rgba(255, 255, 255, 0.92));
+    }
+
+    .update-banner-item-desc {
+      font-size: 0.73rem;
+      font-weight: 400;
+      line-height: 1.38;
+      color: var(--text-muted, rgba(255, 255, 255, 0.6));
+    }
+
+    .update-banner-item-text {
+      font-size: 0.76rem;
+      font-weight: 500;
+      line-height: 1.38;
+      color: var(--text-secondary, rgba(255, 255, 255, 0.84));
     }
 
     /* ── Actions ─────────────────────────────────────────── */
@@ -489,49 +538,57 @@ export function getUpdateBannerStyles() {
       align-items: center;
       justify-content: flex-end;
       gap: 8px;
+      padding-top: 0;
     }
 
     .update-banner-btn {
       flex: 0 0 auto;
-      min-height: 34px;
-      padding: 7px 16px;
-      border-radius: 11px;
-      font-size: 0.78rem;
+      min-height: 32px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
       transition:
-        background 180ms ease,
-        border-color 180ms ease,
-        transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+        background 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease,
+        transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .update-banner-btn-dismiss {
-      padding: 7px 15px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--text-secondary, rgba(255, 255, 255, 0.75));
+      padding: 6px 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted, rgba(255, 255, 255, 0.62));
     }
 
     .update-banner-btn-dismiss:hover {
-      background: rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.10);
       color: var(--text-primary, rgba(255, 255, 255, 0.92));
     }
 
     .update-banner-btn-primary {
-      min-width: 148px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.20);
       color: var(--text-primary, rgba(255, 255, 255, 0.95));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .update-banner-btn-primary svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
     }
 
     .update-banner-btn-primary:hover {
-      background: rgba(255, 255, 255, 0.21);
-      border-color: rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.19);
+      border-color: rgba(255, 255, 255, 0.30);
     }
 
     .update-banner-btn:active {
@@ -566,97 +623,118 @@ export function getUpdateBannerStyles() {
         inset 0 1px 0 rgba(255, 255, 255, 0.72);
     }
 
-    #app-body.bg-bright .update-banner-item {
-      background: rgba(15, 23, 42, 0.05);
-      border-color: rgba(15, 23, 42, 0.09);
-      box-shadow: none;
-    }
-
-    #app-body.bg-bright .update-banner-btn-dismiss {
-      background: rgba(15, 23, 42, 0.06);
+    #app-body.bg-bright .update-banner-close:hover {
+      background: rgba(15, 23, 42, 0.08);
       border-color: rgba(15, 23, 42, 0.12);
     }
 
+    #app-body.bg-bright .update-banner-item {
+      border-bottom-color: rgba(15, 23, 42, 0.09);
+    }
+
+    #app-body.bg-bright .update-banner-item-icon {
+      color: rgba(15, 23, 42, 0.72);
+    }
+
+    #app-body.bg-bright .update-banner-btn-dismiss {
+      background: transparent;
+      border-color: transparent;
+      color: rgba(15, 23, 42, 0.66);
+    }
+
+    #app-body.bg-bright .update-banner-btn-dismiss:hover {
+      background: rgba(15, 23, 42, 0.07);
+      border-color: rgba(15, 23, 42, 0.12);
+      color: rgba(15, 23, 42, 0.92);
+    }
+
     #app-body.bg-bright .update-banner-btn-primary {
-      background: rgba(15, 23, 42, 0.12);
+      background: rgba(15, 23, 42, 0.11);
       border-color: rgba(15, 23, 42, 0.20);
+      color: rgba(15, 23, 42, 0.94);
       box-shadow: none;
     }
 
-    #app-body.bg-bright .update-banner-badge,
-    #app-body.bg-bright .update-banner-accent {
-      color: #b45309;
-      background: rgba(217, 119, 6, 0.12);
-      border-color: rgba(217, 119, 6, 0.28);
+    #app-body.bg-bright .update-banner-btn-primary:hover {
+      background: rgba(15, 23, 42, 0.17);
+      border-color: rgba(15, 23, 42, 0.28);
     }
 
     @media (max-width: 640px) {
       .update-banner {
-        padding: 12px 13px 11px;
+        padding: 11px 13px 10px;
         border-radius: 16px;
       }
 
-      .update-banner-top {
-        margin-bottom: 5px;
-      }
-
-      .update-banner-title {
-        font-size: 0.88rem;
+      .update-banner-header {
         margin-bottom: 2px;
       }
 
+      .update-banner-title {
+        font-size: 0.94rem;
+      }
+
       .update-banner-subtitle {
-        font-size: 0.68rem;
-        margin-bottom: 7px;
+        font-size: 0.7rem;
+        line-height: 1.35;
+        margin-bottom: 6px;
       }
 
       .update-banner-items {
-        gap: 4px;
-        margin-bottom: 8px;
+        margin-bottom: 7px;
       }
 
       .update-banner-item {
-        padding: 5px 8px;
+        padding: 5px 1px;
+        gap: 8px;
+      }
+
+      .update-banner-item-title {
+        font-size: 0.73rem;
+      }
+
+      .update-banner-item-desc {
         font-size: 0.68rem;
-        border-radius: 8px;
-        gap: 6px;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .update-banner-item-text {
+        font-size: 0.68rem;
       }
 
       .update-banner-btn {
-        flex: 1;
         min-height: 32px;
-        padding: 5px 10px;
+        padding: 5px 12px;
         font-size: 0.73rem;
         border-radius: 9px;
       }
 
-      .update-banner-btn-dismiss {
-        flex: 0 0 auto;
-      }
-
       .update-banner-btn-primary {
-        min-width: 0;
+        flex: 1;
       }
     }
 
     @media (max-width: 400px) {
       .update-banner {
-        padding: 10px 11px 9px;
+        padding: 10px 12px 9px;
       }
 
       .update-banner-subtitle {
-        font-size: 0.64rem;
-        margin-bottom: 6px;
+        font-size: 0.67rem;
+        margin-bottom: 5px;
       }
 
       .update-banner-item {
-        padding: 4px 7px;
-        font-size: 0.64rem;
+        padding: 4px 1px;
+        gap: 8px;
       }
 
       .update-banner-btn {
         min-height: 30px;
-        padding: 4px 9px;
+        padding: 4px 10px;
         font-size: 0.7rem;
       }
     }
@@ -666,6 +744,10 @@ export function getUpdateBannerStyles() {
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
         background: var(--glass-bg, rgba(20, 20, 30, 0.94));
+      }
+
+      #app-body.bg-bright .update-banner {
+        background: rgba(245, 245, 245, 0.94);
       }
     }
 
@@ -710,29 +792,14 @@ function buildBannerCard(version, notes, { onDismiss, onWhatsNew }) {
   liveRegion.setAttribute('aria-live', 'polite');
   liveRegion.setAttribute('role', 'status');
 
-  // ── Top row: icon + eyebrow + New badge + close ─────────
-  const topRow = document.createElement('div');
-  topRow.className = 'update-banner-top';
+  // ── Header: release heading + close ─────────────────────
+  const headerRow = document.createElement('div');
+  headerRow.className = 'update-banner-header';
 
-  const eyebrowWrap = document.createElement('div');
-  eyebrowWrap.className = 'update-banner-eyebrow-wrap';
-
-  const accent = document.createElement('div');
-  accent.className = 'update-banner-accent';
-  safeInject(
-    accent,
-    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
-  );
-
-  const eyebrow = document.createElement('span');
-  eyebrow.className = 'update-banner-eyebrow';
-  eyebrow.textContent = 'Acrylic Updated';
-
-  const badge = document.createElement('span');
-  badge.className = 'update-banner-badge';
-  badge.textContent = 'New';
-
-  eyebrowWrap.append(accent, eyebrow, badge);
+  const title = document.createElement('h2');
+  title.id = 'update-banner-title';
+  title.className = 'update-banner-title';
+  title.textContent = notes.heading || notes.title || `Acrylic ${version}`;
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
@@ -740,24 +807,18 @@ function buildBannerCard(version, notes, { onDismiss, onWhatsNew }) {
   closeBtn.setAttribute('aria-label', 'Dismiss update notification');
   safeInject(
     closeBtn,
-    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
   );
   closeBtn.addEventListener('click', () => onDismiss());
 
-  topRow.append(eyebrowWrap, closeBtn);
-
-  // ── Title & Subtitle ────────────────────────────────────
-  const title = document.createElement('h2');
-  title.id = 'update-banner-title';
-  title.className = 'update-banner-title';
-  title.textContent = notes.title || `Acrylic v${version} is here!`;
+  headerRow.append(title, closeBtn);
 
   const subtitle = document.createElement('p');
   subtitle.id = 'update-banner-subtitle';
   subtitle.className = 'update-banner-subtitle';
   subtitle.textContent = notes.subtitle || "Here's what's improved in your latest update.";
 
-  // ── Highlights list (2-3 concise items) ─────────────────
+  // ── Highlights list (up to 3 clean feature rows) ────────
   const itemsList = document.createElement('ul');
   itemsList.className = 'update-banner-items';
 
@@ -772,13 +833,41 @@ function buildBannerCard(version, notes, { onDismiss, onWhatsNew }) {
 
     const iconEl = document.createElement('span');
     iconEl.className = 'update-banner-item-icon';
-    iconEl.textContent = item.icon || '✨';
     iconEl.setAttribute('aria-hidden', 'true');
 
-    const textEl = document.createElement('span');
-    textEl.textContent = item.text;
+    if (typeof item?.iconKey === 'string' && item.iconKey.trim()) {
+      safeInject(iconEl, getReleaseIconSvg(item.iconKey));
+    } else if (typeof item?.icon === 'string' && item.icon.trim()) {
+      iconEl.classList.add('is-legacy-icon');
+      iconEl.textContent = item.icon;
+    } else {
+      safeInject(iconEl, DEFAULT_RELEASE_ICON);
+    }
 
-    row.append(iconEl, textEl);
+    if (typeof item?.title === 'string' && item.title.trim()) {
+      const contentEl = document.createElement('div');
+      contentEl.className = 'update-banner-item-content';
+
+      const itemTitleEl = document.createElement('span');
+      itemTitleEl.className = 'update-banner-item-title';
+      itemTitleEl.textContent = item.title;
+      contentEl.appendChild(itemTitleEl);
+
+      if (typeof item.description === 'string' && item.description.trim()) {
+        const itemDescEl = document.createElement('span');
+        itemDescEl.className = 'update-banner-item-desc';
+        itemDescEl.textContent = item.description;
+        contentEl.appendChild(itemDescEl);
+      }
+
+      row.append(iconEl, contentEl);
+    } else {
+      const textEl = document.createElement('span');
+      textEl.className = 'update-banner-item-text';
+      textEl.textContent = item?.text || item?.description || '';
+      row.append(iconEl, textEl);
+    }
+
     itemsList.appendChild(row);
   });
 
@@ -795,12 +884,15 @@ function buildBannerCard(version, notes, { onDismiss, onWhatsNew }) {
   const whatsNewBtn = document.createElement('button');
   whatsNewBtn.type = 'button';
   whatsNewBtn.className = 'update-banner-btn update-banner-btn-primary';
-  whatsNewBtn.textContent = "What's New \u2192";
+  safeInject(
+    whatsNewBtn,
+    `<span>What's New</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`
+  );
   whatsNewBtn.addEventListener('click', () => onWhatsNew(whatsNewBtn));
 
   actions.append(dismissBtn, whatsNewBtn);
 
-  card.append(liveRegion, topRow, title, subtitle, itemsList, actions);
+  card.append(liveRegion, headerRow, subtitle, itemsList, actions);
 
   setTimeout(() => {
     if (liveRegion.isConnected) {
@@ -855,15 +947,18 @@ export async function initUpdateBanner(options = {}) {
   };
 
   const persistDismiss = async (versionToDismiss) => {
+    const dismissedAt = Date.now();
     const payload = {
       acrylicUpdateReady: null,
       acrylicUpdateDismissedVersion: versionToDismiss,
+      acrylicLastUpdateBannerDismissedAt: dismissedAt,
     };
     if (typeof store.setMany === 'function') {
       await store.setMany(payload);
     } else {
       await store.set('acrylicUpdateReady', null);
       await store.set('acrylicUpdateDismissedVersion', versionToDismiss);
+      await store.set('acrylicLastUpdateBannerDismissedAt', dismissedAt);
     }
   };
 

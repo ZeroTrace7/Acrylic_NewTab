@@ -2,7 +2,7 @@
 
 [![Available on Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Available-blue?style=flat-square&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/acrylic-new-tab/cfoafjghblbnolmmkglboeddfpohjihi?authuser=0&hl=en-GB)
 [![Available on Mozilla Firefox](https://img.shields.io/badge/Firefox_Add--ons-Available-FF7139?style=flat-square&logo=firefox&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/acrylic-new-tab/)
-[![Current Release: v1.3.2](https://img.shields.io/badge/Release-v1.3.2-blue?style=flat-square)](#-whats-new-in-v132--2026-12-08)
+[![Current Release: v1.3.3](https://img.shields.io/badge/Release-v1.3.3-blue?style=flat-square)](#-whats-new-in-v133--2026-12-18)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue?style=flat-square&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 [![Pure ES Modules](https://img.shields.io/badge/Pure%20ES%20Modules-No%20Bundler-brightgreen?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
 [![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero-critical?style=flat-square)](./PRIVACY_POLICY.md)
@@ -29,6 +29,7 @@ A clean, frosted-glass new tab page built with vanilla web technologies. Sub-100
 ## Table of Contents
 
 - [Acrylic v2.0.0 — Roadmap](#-acrylic-v200--roadmap)
+- [What's New in v1.3.3 — 2026-12-18](#-whats-new-in-v133--2026-12-18)
 - [What's New in v1.3.2 — 2026-12-08](#-whats-new-in-v132--2026-12-08)
 - [What's New in v1.2.4 — 2026-08-16](#-whats-new-in-v124---2026-08-16)
 - [Why Acrylic?](#-why-acrylic)
@@ -110,6 +111,16 @@ A blending highlighter that keeps text readable, auto-incrementing step numbers 
 
 > [!NOTE]
 > **Acrylic Pro** launches with v2.0.0. All existing free features will **never** be paywalled — Pro is purely additive, bringing aesthetic and power-user enhancements on top of the same fast, private, zero-telemetry core.
+
+---
+
+## 🎉 What's New in v1.3.3 — 2026-12-18
+
+*Focus: Refined glass release notification, responsive collision fixes, and a zero-nag organic review prompt.*
+
+### Improved & Added
+- **Refined Release Notification & Responsive Layout:** Streamlined the update card with monochrome line icons, hairline-separated rows, smoother entrance/exit motion, and zero-overlap positioning across desktop (`1280×800`), tablet (`768×1024`), and mobile (`390×844`) viewports.
+- **Multi-Signal, Zero-Nag Review Prompt:** Added a subtle bottom-right `"Enjoying Acrylic?"` prompt triggered after meaningful multi-signal engagement (`>= 12` New Tab opens & `>= 2` active days across Tasks, themes/wallpapers, Quick Links, Pomodoro, or `>= 30s` Zen Mode) or passive daily loyalty (`>= 25` opens & `>= 5` days), queuing cleanly behind open panels, syncing permanent rating/dismissal state across devices (including Settings' `Rate Acrylic` card), and respecting active Pomodoro sessions and update cooldowns.
 
 ---
 

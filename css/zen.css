@@ -37,6 +37,7 @@
 #tasks-panel-mount,
 #onboarding-mount,
 #update-banner-mount,
+#review-prompt-mount,
 #toast-container,
 #focus-btn {
   transition:
@@ -50,6 +51,7 @@
 #app-body.zen-mode-active #tasks-panel-mount,
 #app-body.zen-mode-active #onboarding-mount,
 #app-body.zen-mode-active #update-banner-mount,
+#app-body.zen-mode-active #review-prompt-mount,
 #app-body.zen-mode-active #toast-container,
 #app-body.zen-mode-entering .layout-root,
 #app-body.zen-mode-entering #bottom-right-controls,
@@ -57,6 +59,7 @@
 #app-body.zen-mode-entering #tasks-panel-mount,
 #app-body.zen-mode-entering #onboarding-mount,
 #app-body.zen-mode-entering #update-banner-mount,
+#app-body.zen-mode-entering #review-prompt-mount,
 #app-body.zen-mode-entering #toast-container {
   opacity: 0.02;
   transform: translateY(10px);
@@ -212,6 +215,7 @@
   #tasks-panel-mount,
   #onboarding-mount,
   #update-banner-mount,
+  #review-prompt-mount,
   #toast-container,
   #focus-btn,
   .zen-flip-clock,

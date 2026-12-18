@@ -630,6 +630,7 @@ function persistSidebarOrderFromDom() {
   links = [...sortedApps, ...nonAppLinks];
   persistLinks();
   renderLinks();
+  bus.dispatchEvent(new CustomEvent('reviewSignal', { detail: { type: 'quickLinksCustomized' } }));
 }
 
 function beginSidebarDrag(item, event) {
@@ -838,6 +839,7 @@ function addQuickLink(entry) {
   persistLinks();
   renderLinks();
   toast.success(`${label} added`);
+  bus.dispatchEvent(new CustomEvent('reviewSignal', { detail: { type: 'quickLinksCustomized' } }));
   return true;
 }
 
@@ -955,6 +957,7 @@ function addCustomLinkFromPanel() {
   manageUrlInputEl.dataset.autoName = '';
   manageUrlInputEl.focus();
   toast.success('Link added!');
+  bus.dispatchEvent(new CustomEvent('reviewSignal', { detail: { type: 'quickLinksCustomized' } }));
 }
 
 function closeManagePanel() {
@@ -1728,6 +1731,7 @@ function addLink(title, url, isApp = false) {
   persistLinks();
   renderLinks();
   toast.success('Link added!');
+  bus.dispatchEvent(new CustomEvent('reviewSignal', { detail: { type: 'quickLinksCustomized' } }));
 }
 
 function updateLink(id, title, url, isApp = false) {

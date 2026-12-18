@@ -57,12 +57,25 @@ export const RELEASE_NOTES = {
     ],
   },
   '1.3.2': {
+    heading: 'Acrylic 1.3.2',
     title: 'Acrylic v1.3.2 is here!',
-    subtitle: "Here's what's improved in your latest update.",
+    subtitle: 'Quiet refinements across focus tracking, notes, and backups.',
     highlights: [
-      { icon: '🍅', text: 'Pomodoro history and reliability' },
-      { icon: '📝', text: 'Notes clipping and Quick Links improvements' },
-      { icon: '💾', text: 'Backup and restore improvements' },
+      {
+        iconKey: 'clock',
+        title: 'Pomodoro history',
+        description: '30-day session tracking with local midnight rollover.',
+      },
+      {
+        iconKey: 'notes',
+        title: 'Notes & Quick Links',
+        description: 'More reliable web clipping and smarter link naming.',
+      },
+      {
+        iconKey: 'backup',
+        title: 'Backup & restore',
+        description: 'Polished glass restore dialog and smoother file picking.',
+      },
     ],
     items: [
       { icon: '🍅', text: 'Pomodoro 30-day history archival & local-date midnight rollover' },
@@ -75,6 +88,34 @@ export const RELEASE_NOTES = {
       { icon: '✅', text: 'Smart To-Do list with scribble strike animations' },
       { icon: '🗂️', text: 'Tabs Manager & Extensions Manager panels' },
       { icon: '🌙', text: 'Zen Mode flip clock, Layout Editor & JSON backups' },
+    ],
+  },
+  '1.3.3': {
+    heading: 'Acrylic 1.3.3',
+    title: 'Acrylic v1.3.3 is here!',
+    subtitle: 'Polished glass notifications and a thoughtful rating prompt.',
+    highlights: [
+      {
+        iconKey: 'sparkles',
+        title: 'Refined release banner',
+        description: 'Cleaner typography, monochrome icons, and smooth motion.',
+      },
+      {
+        iconKey: 'sliders',
+        title: 'Smarter viewport fit',
+        description: 'Clears the left dock and mobile greeting on every screen.',
+      },
+      {
+        iconKey: 'shield',
+        title: 'Zero-nag review prompt',
+        description: 'Syncs permanently across devices once rated or dismissed.',
+      },
+    ],
+    items: [
+      { icon: '✨', text: 'Refined release notification with monochrome icons and smoother motion' },
+      { icon: '📐', text: 'Zero-overlap notification layout across desktop, tablet, and mobile' },
+      { icon: '⭐', text: 'Organic review prompt after multi-signal engagement (12+ opens, 2+ days) or loyal usage' },
+      { icon: '🔄', text: 'Cross-device permanent review state synced via browser profile' },
     ],
   },
 };

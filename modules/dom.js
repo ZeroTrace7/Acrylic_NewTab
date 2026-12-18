@@ -135,6 +135,10 @@ export const DOM = {
     return document.getElementById('update-banner-mount');
   },
 
+  get reviewPromptMount() {
+    return document.getElementById('review-prompt-mount');
+  },
+
   get settingsModalMount() {
     return document.getElementById('settings-modal-mount');
   },

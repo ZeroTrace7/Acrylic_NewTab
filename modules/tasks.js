@@ -3,6 +3,7 @@ import { DOM } from './dom.js';
 import { Store } from './storage.js';
 import { generateId } from './utils.js';
 import { toast } from './toast.js';
+import { bus } from './event-bus.js';
 
 const TASKS_KEY = 'tasks';
 const SUCCESS_REVEAL_DELAY_MS = 620;
@@ -317,10 +318,15 @@ async function toggleTask(id) {
   if (!task) return;
   cleanupSuccessTimer();
   cleanupReorderTimer();
+  const wasCompleted = task.completed;
   task.completed = !task.completed;
   await persistTasks();
   renderTasks();
   scheduleTaskReorder();
+  if (!wasCompleted && task.completed) {
+    const allComplete = tasks.length > 0 && tasks.every((t) => t.completed);
+    bus.dispatchEvent(new CustomEvent('taskCompleted', { detail: { allComplete } }));
+  }
 }
 
 async function deleteTask(id) {

@@ -31,16 +31,16 @@ function collectRuntimeFiles() {
   return out;
 }
 
-test('manifests and locale metadata are valid and synchronized at 1.3.2', () => {
+test('manifests and locale metadata are valid and synchronized at 1.3.3', () => {
   const chromeManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   const firefoxManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest_firefox.json'), 'utf8'));
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const messages = JSON.parse(fs.readFileSync(path.join(ROOT, '_locales/en/messages.json'), 'utf8'));
 
   assert.strictEqual(chromeManifest.manifest_version, 3);
-  assert.strictEqual(chromeManifest.version, '1.3.2');
-  assert.strictEqual(firefoxManifest.version, '1.3.2');
-  assert.strictEqual(pkg.version, '1.3.2');
+  assert.strictEqual(chromeManifest.version, '1.3.3');
+  assert.strictEqual(firefoxManifest.version, '1.3.3');
+  assert.strictEqual(pkg.version, '1.3.3');
   assert.strictEqual(chromeManifest.name, '__MSG_extName__');
   assert.strictEqual(chromeManifest.description, '__MSG_extDescription__');
   assert.strictEqual(firefoxManifest.name, '__MSG_extName__');
@@ -145,11 +145,13 @@ test('Store.getDailyStats is read-only and Prefs has zero Pro/telemetry defaults
   }
 });
 
-test('release-notes defines authoritative v1.3.2 notes and runtime files have zero mojibake or unavailable feature copy', () => {
+test('release-notes defines authoritative v1.3.3 & v1.3.2 notes and runtime files have zero mojibake or unavailable feature copy', () => {
   const notesSrc = fs.readFileSync(path.join(ROOT, 'modules/release-notes.js'), 'utf8');
   assert.match(notesSrc, /'1\.3\.2':\s*\{/);
+  assert.match(notesSrc, /'1\.3\.3':\s*\{/);
 
   const bannerSrc = fs.readFileSync(path.join(ROOT, 'modules/update-banner.js'), 'utf8');
+  const reviewSrc = fs.readFileSync(path.join(ROOT, 'modules/review-prompt.js'), 'utf8');
   const whatsNewSrc = fs.readFileSync(path.join(ROOT, 'modules/whats-new.js'), 'utf8');
   const settingsSrc = fs.readFileSync(path.join(ROOT, 'settings/settings.js'), 'utf8');
   assert.match(settingsSrc, /openWhatsNew/);
@@ -158,6 +160,7 @@ test('release-notes defines authoritative v1.3.2 notes and runtime files have ze
   const disallowedCopy = /Clipboard History|Search History|rich text|ambient soundscape|ambient sounds|browser's default search engine|default search engine/i;
   assert.doesNotMatch(notesSrc, disallowedCopy);
   assert.doesNotMatch(bannerSrc, disallowedCopy);
+  assert.doesNotMatch(reviewSrc, disallowedCopy);
   assert.doesNotMatch(whatsNewSrc, disallowedCopy);
 
   const cwsPath = path.join(ROOT, 'store/cws_long_description.txt');

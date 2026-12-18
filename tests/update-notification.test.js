@@ -501,6 +501,7 @@ test('4. Dismissal persists by version and clears pending update flag', async ()
 
     assert.strictEqual(storage.data.acrylicUpdateReady, null);
     assert.strictEqual(storage.data.acrylicUpdateDismissedVersion, '1.3.2');
+    assert.ok(Number.isFinite(storage.data.acrylicLastUpdateBannerDismissedAt) && storage.data.acrylicLastUpdateBannerDismissedAt > 0);
     assert.strictEqual(env.doc.querySelector('.update-banner'), null);
     cleanup();
   } finally {
@@ -705,6 +706,163 @@ test('10. Existing v1.2.4 storage compatibility & stale state cleanup without mi
     assert.deepStrictEqual(storage.data.quickLinks, [{ id: 'q1', title: 'Docs', url: 'https://example.com' }]);
     assert.ok(getReleaseNotes('1.3.2')?.highlights?.length === 3);
     assert.strictEqual(RELEASE_NOTES['1.3.2'].title, 'Acrylic v1.3.2 is here!');
+    assert.strictEqual(RELEASE_NOTES['1.3.2'].heading, 'Acrylic 1.3.2');
+    cleanup();
+  } finally {
+    resetUpdateBannerStateForTest();
+    env.restore();
+  }
+});
+
+test('11. Structured highlights render clean heading, monochrome SVG icons, and no eyebrow/badge', async () => {
+  const storage = createStorageMock({
+    acrylicUpdateReady: { version: '1.3.2', previousVersion: '1.2.4', timestamp: Date.now() },
+  });
+  const store = createStoreWrapper(storage);
+  const env = createDomEnv();
+
+  try {
+    const cleanup = await initUpdateBanner({ store, currentVersion: '1.3.2', bootDelayMs: 0 });
+    const banner = env.doc.querySelector('.update-banner');
+    assert.ok(banner, 'Expected update banner to render');
+
+    assert.strictEqual(banner.querySelector('.update-banner-eyebrow'), null);
+    assert.strictEqual(banner.querySelector('.update-banner-badge'), null);
+    assert.strictEqual(banner.querySelector('.update-banner-accent'), null);
+
+    const headingEl = banner.querySelector('#update-banner-title');
+    assert.strictEqual(headingEl.textContent, 'Acrylic 1.3.2');
+
+    const rows = banner.querySelectorAll('.update-banner-item');
+    assert.strictEqual(rows.length, 3);
+
+    rows.forEach((row, idx) => {
+      const expected = RELEASE_NOTES['1.3.2'].highlights[idx];
+      const iconEl = row.querySelector('.update-banner-item-icon');
+      const titleEl = row.querySelector('.update-banner-item-title');
+      const descEl = row.querySelector('.update-banner-item-desc');
+
+      assert.ok(iconEl, 'Expected icon container');
+      assert.strictEqual(iconEl.classList.contains('is-legacy-icon'), false);
+      assert.ok(iconEl.children[0]?._rawHtml?.includes('<svg'), 'Expected SVG icon injected via safeInject');
+      assert.strictEqual(titleEl.textContent, expected.title);
+      assert.strictEqual(descEl.textContent, expected.description);
+    });
+
+    cleanup();
+  } finally {
+    resetUpdateBannerStateForTest();
+    env.restore();
+  }
+});
+
+test('12. Legacy { icon, text } release entries remain compatible without heading or iconKey', async () => {
+  const storage = createStorageMock({
+    acrylicUpdateReady: { version: '1.1.3', previousVersion: '1.1.1', timestamp: Date.now() },
+  });
+  const store = createStoreWrapper(storage);
+  const env = createDomEnv();
+
+  try {
+    const cleanup = await initUpdateBanner({ store, currentVersion: '1.1.3', bootDelayMs: 0 });
+    const banner = env.doc.querySelector('.update-banner');
+    assert.ok(banner, 'Expected legacy release banner to render');
+
+    assert.strictEqual(banner.querySelector('#update-banner-title').textContent, 'Acrylic v1.1.3 is here!');
+
+    const rows = banner.querySelectorAll('.update-banner-item');
+    assert.strictEqual(rows.length, 3);
+    rows.forEach((row, idx) => {
+      const expected = RELEASE_NOTES['1.1.3'].highlights[idx];
+      const iconEl = row.querySelector('.update-banner-item-icon');
+      const textEl = row.querySelector('.update-banner-item-text');
+      assert.strictEqual(iconEl.classList.contains('is-legacy-icon'), true);
+      assert.strictEqual(iconEl.textContent, expected.icon);
+      assert.strictEqual(textEl.textContent, expected.text);
+    });
+
+    cleanup();
+  } finally {
+    resetUpdateBannerStateForTest();
+    env.restore();
+  }
+});
+
+test('13. Unknown iconKey and missing icon fall back safely to default monochrome SVG', async () => {
+  const storage = createStorageMock({
+    acrylicUpdateReady: { version: '2.0.0', previousVersion: '1.3.2', timestamp: Date.now() },
+  });
+  const store = createStoreWrapper(storage);
+  const env = createDomEnv();
+
+  const customNotes = {
+    '2.0.0': {
+      heading: 'Acrylic 2.0.0',
+      subtitle: 'Refined release structure.',
+      highlights: [
+        { iconKey: 'nonexistent-icon', title: 'Unknown Key', description: 'Should use default SVG.' },
+        { title: 'Missing Icon', description: 'Should also use default SVG.' },
+      ],
+    },
+  };
+
+  try {
+    const cleanup = await initUpdateBanner({
+      store,
+      currentVersion: '2.0.0',
+      releaseNotes: customNotes,
+      bootDelayMs: 0,
+    });
+    const banner = env.doc.querySelector('.update-banner');
+    assert.ok(banner);
+
+    const icons = banner.querySelectorAll('.update-banner-item-icon');
+    assert.strictEqual(icons.length, 2);
+    icons.forEach((iconEl) => {
+      assert.strictEqual(iconEl.classList.contains('is-legacy-icon'), false);
+      assert.ok(iconEl.children[0]?._rawHtml?.includes('<svg'), 'Expected default SVG fallback');
+      assert.ok(iconEl.children[0]?._rawHtml?.includes('M12 3l1.8 4.2'), 'Expected sparkles default SVG path');
+    });
+
+    cleanup();
+  } finally {
+    resetUpdateBannerStateForTest();
+    env.restore();
+  }
+});
+
+test('14. Glass container, bright wallpaper, reduced transparency, and refined transitions are preserved', async () => {
+  const css = getUpdateBannerStyles();
+
+  // Positioning & glassmorphism container preserved
+  assert.match(css, /\.update-banner\s*\{[\s\S]*?position:\s*fixed;[\s\S]*?top:\s*24px;[\s\S]*?left:\s*24px;[\s\S]*?width:\s*min\(420px,\s*calc\(100vw - 48px\)\);/);
+  assert.match(css, /\.update-banner\s*\{[\s\S]*?backdrop-filter:\s*blur\(var\(--glass-blur,\s*40px\)\)\s*saturate\(1\.5\);/);
+
+  // Refined entrance & upward exit transitions
+  assert.match(css, /@keyframes\s+update-banner-in[\s\S]*?translate3d\(0,\s*10px,\s*0\)\s*scale\(0\.985\)/);
+  assert.match(css, /@keyframes\s+update-banner-out[\s\S]*?translate3d\(0,\s*-8px,\s*0\)\s*scale\(0\.982\)/);
+
+  // Bright wallpaper adaptation & reduced transparency
+  assert.match(css, /#app-body\.bg-bright\s+\.update-banner\s*\{[\s\S]*?rgba\(255,\s*255,\s*255,\s*0\.62\)/);
+  assert.match(css, /#app-body\.bg-bright\s+\.update-banner-item\s*\{[\s\S]*?border-bottom-color:\s*rgba\(15,\s*23,\s*42,\s*0\.09\)/);
+  assert.match(css, /@media\s*\(\s*prefers-reduced-transparency:\s*reduce\s*\)[\s\S]*?backdrop-filter:\s*none;[\s\S]*?#app-body\.bg-bright\s+\.update-banner/);
+
+  // Suppressed banner dismisses immediately without flickering back into view
+  const storage = createStorageMock({
+    acrylicUpdateReady: { version: '1.3.2', previousVersion: '1.2.4', timestamp: Date.now() },
+  });
+  const store = createStoreWrapper(storage);
+  const env = createDomEnv();
+
+  try {
+    const cleanup = await initUpdateBanner({ store, currentVersion: '1.3.2', bootDelayMs: 0 });
+    const banner = env.doc.querySelector('.update-banner');
+    assert.ok(banner);
+    banner.classList.add('is-suppressed');
+    banner.querySelector('.update-banner-close').click();
+    await new Promise((r) => setTimeout(r, 10));
+    assert.strictEqual(env.doc.querySelector('.update-banner'), null);
+    assert.strictEqual(storage.data.acrylicUpdateDismissedVersion, '1.3.2');
     cleanup();
   } finally {
     resetUpdateBannerStateForTest();

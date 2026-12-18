@@ -65,6 +65,9 @@ async function initApp() {
     // Step 4.5 — Non-blocking update banner (after extension updates only)
     import('./modules/update-banner.js').then(m => m.initUpdateBanner()).catch(() => {});
 
+    // Step 4.6 — Non-blocking organic review prompt (15+ tab opens + task completion)
+    import('./modules/review-prompt.js').then(m => m.initReviewPrompt()).catch(() => {});
+
     // Step 5 — Preferences button (lazy-loaded)
     DOM.settingsBtn?.addEventListener('click', async () => {
       if (settingsOpen) return;
@@ -106,7 +109,9 @@ async function initApp() {
     let zenExitBtn = null;
     let zenEnterTimer = 0;
     let zenRemovalTimer = 0;
+    let zenEnteredAt = 0;
     const ZEN_ENTER_DELAY_MS = 130;
+    const ZEN_REVIEW_MIN_DURATION_MS = 30000;
 
     function ensureZenExitButton() {
       if (zenExitBtn) return;
@@ -151,6 +156,7 @@ async function initApp() {
       if (zenClockEl) return;
       clearTimeout(zenRemovalTimer);
       zenRemovalTimer = 0;
+      zenEnteredAt = Date.now();
       document.querySelectorAll('.zen-flip-clock').forEach((el) => el.remove());
       zenUse24 = (await Prefs.get('clockFormat')) === '24h';
       ensureZenExitButton();
@@ -197,6 +203,8 @@ async function initApp() {
     }
 
     function exitZen() {
+      const durationMs = zenEnteredAt > 0 ? Date.now() - zenEnteredAt : 0;
+      zenEnteredAt = 0;
       document.body.classList.remove('zen-mode-active');
       document.body.classList.remove('zen-mode-entering');
       clearTimeout(zenEnterTimer);
@@ -215,6 +223,9 @@ async function initApp() {
           el.remove();
           zenRemovalTimer = 0;
         }, 800);
+      }
+      if (durationMs >= ZEN_REVIEW_MIN_DURATION_MS) {
+        bus.dispatchEvent(new CustomEvent('reviewSignal', { detail: { type: 'zenCompleted', durationMs } }));
       }
     }
 

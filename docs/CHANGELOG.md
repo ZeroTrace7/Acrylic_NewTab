@@ -8,6 +8,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## v1.3.3 — 2026-12-18
+
+*Focus: Refined release notification design, responsive viewport collision fixes, and a zero-nag organic review prompt.*
+
+### Improvements
+- **Polished Release Notification (`modules/update-banner.js`, `modules/release-notes.js`)** — Simplified header hierarchy (`Acrylic 1.3.3`), replaced emoji chips with monochrome SVG icons and hairline-separated rows, and refined entrance (`460ms`) and upward exit (`220ms`) transitions while preserving glassmorphism and `bg-bright` contrast.
+- **Desktop & Mobile Collision Avoidance (`modules/update-banner.js`)** — Tightened vertical rhythm, clamped mobile feature descriptions to 1 line, constrained desktop width (`>= 320px`) between `#left-dock` and `#clock-zone`, and added a mobile bottom safe-area fallback so notifications clear `#left-dock` and `#greeting-text` across `1280×800`, `768×1024`, and `390×844`.
+- **Multi-Signal Organic Review Prompt (`modules/review-prompt.js`, `settings/settings.js`)** — Added a calm `"Enjoying Acrylic?"` card positioned bottom-right above Settings (`#bottom-right-controls`), triggered by real engagement (`>= 12` New Tab opens and `>= 2` distinct active days across task completion, theme/wallpaper personalization, Quick Links customization, Pomodoro completion, or `>= 30s` Zen Mode, queuing cleanly until open panels/Settings close) or passive loyalist usage (`>= 25` opens, `>= 5` active days), with permanent cross-device dismissal/rating sync via `chrome.storage.sync` (including Settings' static `Rate Acrylic` card), 48h update-banner cooldown, Pomodoro suppression, Zen Mode fading (`#review-prompt-mount`), and Chrome/Edge/Firefox store routing.
+
+---
+
 ## v1.3.2 — 2026-12-08
 
 *Focus: Improved release notification & What's New experience, Pomodoro history persistence, Notes clipper & restore UX reliability, and release hygiene.*
