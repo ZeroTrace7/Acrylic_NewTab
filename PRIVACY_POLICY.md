@@ -1,6 +1,6 @@
 # Privacy Policy — Acrylic: New Tab
 
-**Last Updated:** December 7, 2026
+**Last Updated:** December 18, 2026
 **Extension Name:** Acrylic - New Tab
 **Developer:** Shreyash Gupta
 **Manifest Version:** 3
@@ -35,8 +35,8 @@ All user-created data — including tasks, notes, Quick Links, saved tab groups,
 
 | Storage API | Data Stored | Scope |
 |---|---|---|
-| `chrome.storage.sync` | Lightweight preferences (theme selection, clock format, greeting name, search destination choice) | Syncs across the user's Chrome browsers via their Google account. This is a native Chrome platform feature — no Acrylic server is involved. |
-| `chrome.storage.local` | Application data (tasks, notes, Quick Links, tab groups, Pomodoro session counts and 30-day history) | Remains exclusively on the user's local device. |
+| `chrome.storage.sync` | Lightweight preferences (theme selection, clock format, greeting name, search destination choice) and review-prompt dismissal status | Syncs across the user's browsers via their profile sync service. This is a native browser platform feature — no Acrylic server is involved. |
+| `chrome.storage.local` | Application data (tasks, notes, Quick Links, tab groups, Pomodoro session counts and 30-day history), update-banner state, and local tab-open/active-day counters used solely to gate the optional review prompt | Remains exclusively on the user's local device. |
 | `IndexedDB` (`acrylic-media`) | User-uploaded custom wallpaper images and video files (stored as local Blobs in the `videos` object store) | Remains exclusively on the user's local device. |
 
 No external remote databases or server-side caching layers are used. Data portability for preferences and application data is provided through a user-initiated JSON Export/Import function accessible via the Preferences panel, which writes and reads files on the user's local filesystem only.
