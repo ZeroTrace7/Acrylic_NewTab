@@ -93,29 +93,28 @@ export const RELEASE_NOTES = {
   '1.3.3': {
     heading: 'Acrylic 1.3.3',
     title: 'Acrylic v1.3.3 is here!',
-    subtitle: 'Polished glass notifications and a thoughtful rating prompt.',
+    subtitle: 'Cleaner glass details and smoother spacing across every screen.',
     highlights: [
       {
         iconKey: 'sparkles',
-        title: 'Refined release banner',
-        description: 'Cleaner typography, monochrome icons, and smooth motion.',
+        title: 'Refined glass cards',
+        description: 'Crisper icons, cleaner typography, and smoother motion.',
       },
       {
         iconKey: 'sliders',
-        title: 'Smarter viewport fit',
-        description: 'Clears the left dock and mobile greeting on every screen.',
+        title: 'Better screen spacing',
+        description: 'Panels and notices stay clear of your dock and clock on any size.',
       },
       {
         iconKey: 'shield',
-        title: 'Zero-nag review prompt',
-        description: 'Syncs permanently across devices once rated or dismissed.',
+        title: 'Quiet visual polish',
+        description: 'Balanced contrast on bright wallpapers and smoother transitions.',
       },
     ],
     items: [
-      { icon: '✨', text: 'Refined release notification with monochrome icons and smoother motion' },
-      { icon: '📐', text: 'Zero-overlap notification layout across desktop, tablet, and mobile' },
-      { icon: '⭐', text: 'Organic review prompt after multi-signal engagement (12+ opens, 2+ days) or loyal usage' },
-      { icon: '🔄', text: 'Cross-device permanent review state synced via browser profile' },
+      { icon: '✨', text: 'Refined glass cards with monochrome icons, cleaner typography, and smoother motion' },
+      { icon: '📐', text: 'Improved spacing so notices stay clear of your dock, clock, and greeting' },
+      { icon: '🎨', text: 'Balanced glass contrast on bright wallpapers and quieter UI transitions' },
     ],
   },
 };

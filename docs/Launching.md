@@ -183,7 +183,7 @@ Before packaging a release ZIP for submission:
 
 1. **Bump Version:** Update `version` in `manifest.json`, `manifest_firefox.json`, and `package.json` simultaneously.
 2. **Update `docs/CHANGELOG.md`:** Prepend a new `## vX.X.X — YYYY-MM-DD` entry following Keep-a-Changelog conventions (`### Improvements`, `### Bug Fixes`, `### Data Integrity`, `### Privacy and Security`, `### Maintenance`).
-3. **Update In-App Release Notes:** Update `RELEASE_NOTES` in `modules/release-notes.js` (shared by `modules/update-banner.js` and `modules/whats-new.js`).
+3. **Update In-App Release Notes:** Update `RELEASE_NOTES` in `modules/release-notes.js` (shared by `modules/update-banner.js` and `modules/whats-new.js`). Write strictly for everyday end users — NEVER include developer jargon (`release banner`, `viewport fit`, `DOM`, `CSS`) or mention internal growth/prompt mechanics (`rating prompt`, `review prompt`, `zero-nag`, `organic`); keep technical details strictly inside `docs/CHANGELOG.md`.
 4. **Update `README.md`:** Update version badge, TOC, and "What's New" section, ensuring no unimplemented features are advertised.
 5. **Update `PRIVACY_POLICY.md`:** Bump the "Last Updated" date and verify all storage, network, and permission disclosures match code.
 6. **Update Store Listings:** Verify `store/cws_long_description.txt` and `docs/LAUNCH_ASSETS.md` match implemented features and permissions.

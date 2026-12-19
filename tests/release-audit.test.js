@@ -163,6 +163,14 @@ test('release-notes defines authoritative v1.3.3 & v1.3.2 notes and runtime file
   assert.doesNotMatch(reviewSrc, disallowedCopy);
   assert.doesNotMatch(whatsNewSrc, disallowedCopy);
 
+  // User-facing release notes must never expose internal/dev jargon or meta-UX prompt copy
+  const disallowedUserFacingNotesCopy = /(?:review|rating)\s+prompt|release\s+banner|viewport|zero-nag|organic\s+review/i;
+  assert.doesNotMatch(
+    notesSrc,
+    disallowedUserFacingNotesCopy,
+    'modules/release-notes.js must stay user-facing (no dev jargon or review/rating prompt mentions)'
+  );
+
   const cwsPath = path.join(ROOT, 'store/cws_long_description.txt');
   if (fs.existsSync(cwsPath)) {
     const cwsDesc = fs.readFileSync(cwsPath, 'utf8');
