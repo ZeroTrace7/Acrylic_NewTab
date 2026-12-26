@@ -208,7 +208,8 @@ The `PRIVACY_POLICY.md` file exists but Google requires a **live, publicly acces
 ### 2. Design Visual Assets (Figma)
 These are uploaded directly to the Developer Dashboard — not part of the codebase.
 
-*   **Store Icon (128x128):** Already exists at `icons/icon128.png` ✅ — 96×96 safe zone with 16px transparent padding, verified clean at 16×16 downscale
+*   **Store Icon (128x128):** Updated to **`L01 · Twilight Moonstone`** at `icons/icon128.png` ✅ — `96×96` safe zone with `16px` transparent padding, verified clean at `16×16` downscale across dark & light UI (mirrored in `assets/icons/` and `../build_staging/icons/`)
+*   **Full Ultra-HD Brand Pack (`store/brand-icons/L01_Twilight_Moonstone/`):** Complete `L01` export set rendered from `2048px` master down to `16px`, `icon128.png` (CWS), `icon240_ph_thumbnail.png` (Product Hunt), `icon180_apple_touch.png`, and multi-res `favicon.ico`
 *   **Screenshots (1280×800) — 5 required, full-bleed, zero padding:**
     1.  **Hero Shot:** Full dashboard on `carbon` or `deep-blue` theme — clock, greeting, search bar, sidebar dock, bottom row. Annotation: "Premium Glassmorphism Dashboard" (40px Geist)
     2.  **Productivity Suite:** Quick Tools panel open showing Tasks with scribble-strike completion. Annotation: "Built-In Productivity Suite"

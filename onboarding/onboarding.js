@@ -104,16 +104,9 @@ export async function initOnboarding() {
     .welcome-logo {
       width: 36px;
       height: 36px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-mono), monospace;
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.9);
+      border-radius: 9px;
+      display: block;
+      object-fit: cover;
       flex-shrink: 0;
     }
 
@@ -266,7 +259,7 @@ export async function initOnboarding() {
 
   const header = document.createElement('div');
   header.className = 'welcome-header';
-  safeInject(header, '<div class="welcome-logo">A</div><div><div class="welcome-title">Welcome to Acrylic! ✨</div><div class="welcome-subtitle">Let\u2019s clean up your browser for the best experience.</div></div><button class="welcome-close">&times;</button>');
+  safeInject(header, '<img class="welcome-logo" src="icons/icon48.png" alt="Acrylic" width="36" height="36"><div><div class="welcome-title">Welcome to Acrylic! ✨</div><div class="welcome-subtitle">Let\u2019s clean up your browser for the best experience.</div></div><button class="welcome-close">&times;</button>');
 
   const tips = document.createElement('div');
   tips.className = 'welcome-tips';
