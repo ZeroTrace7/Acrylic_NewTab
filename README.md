@@ -1,5 +1,6 @@
 # Acrylic — New Tab
 
+[![Official Website](https://img.shields.io/badge/Website-acrylicweb.pages.dev-0F172A?style=flat-square&logo=cloudflarepages&logoColor=white)](https://acrylicweb.pages.dev)
 [![Available on Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Available-blue?style=flat-square&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/acrylic-new-tab/cfoafjghblbnolmmkglboeddfpohjihi?authuser=0&hl=en-GB)
 [![Available on Mozilla Firefox](https://img.shields.io/badge/Firefox_Add--ons-Available-FF7139?style=flat-square&logo=firefox&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/acrylic-new-tab/)
 [![Current Release: v1.3.3](https://img.shields.io/badge/Release-v1.3.3-blue?style=flat-square)](#-whats-new-in-v133--2026-12-18)
@@ -16,11 +17,14 @@ A clean, frosted-glass new tab page built with vanilla web technologies. Sub-100
 
 <div align="center">
   <br>
+  <a href="https://acrylicweb.pages.dev">
+    <img src="https://img.shields.io/badge/Official_Website-acrylicweb.pages.dev-0F172A?style=for-the-badge&logo=cloudflarepages&logoColor=white" alt="Official Website: acrylicweb.pages.dev">
+  </a>
   <a href="https://chromewebstore.google.com/detail/acrylic-new-tab/cfoafjghblbnolmmkglboeddfpohjihi">
     <img src="https://img.shields.io/badge/Available_in_the-Chrome_Web_Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Available in the Chrome Web Store">
   </a>
   <br>
-  <i>Free and open-source for Google Chrome, Mozilla Firefox, Microsoft Edge, and Brave.</i>
+  <i>Free and open-source for Google Chrome, Mozilla Firefox, Microsoft Edge, and Brave — <a href="https://acrylicweb.pages.dev">acrylicweb.pages.dev</a></i>
   <br><br>
 </div>
 
@@ -368,6 +372,7 @@ For security researchers, developers, or anyone who prefers to verify the code t
 
 Acrylic is maintained by [Shreyash Gupta](https://github.com/ZeroTrace7) as an open-source project. If Acrylic makes your daily browsing calmer, faster, or more focused:
 
+- 🌐 **Official Website:** Visit [acrylicweb.pages.dev](https://acrylicweb.pages.dev) ([Install Guide](https://acrylicweb.pages.dev/install) · [Pricing](https://acrylicweb.pages.dev/pricing) · [FAQ](https://acrylicweb.pages.dev/faq) · [Privacy Policy](https://acrylicweb.pages.dev/privacy)).
 - ⭐ **Star this repository** to help others discover the project.
 - ✍️ **Leave a review** on the [Chrome Web Store](https://chromewebstore.google.com/detail/acrylic-new-tab/cfoafjghblbnolmmkglboeddfpohjihi) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/acrylic-new-tab/).
 - 💡 **Share ideas or report issues:** Open a ticket on [GitHub Issues](https://github.com/ZeroTrace7/Acrylic_NewTab/issues) to suggest new widgets, report glitches, or request features.
