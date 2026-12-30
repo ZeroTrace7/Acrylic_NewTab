@@ -2,6 +2,7 @@
 
 [![Official Website](https://img.shields.io/badge/Website-acrylicweb.pages.dev-0F172A?style=flat-square&logo=cloudflarepages&logoColor=white)](https://acrylicweb.pages.dev)
 [![Available on Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Available-blue?style=flat-square&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/acrylic-new-tab/cfoafjghblbnolmmkglboeddfpohjihi?authuser=0&hl=en-GB)
+[![Available on Microsoft Edge Add-ons](https://img.shields.io/badge/Edge_Add--ons-Available-0078D7?style=flat-square&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/acrylic-new-tab/aadnfpklogjnbfafahjdfojhdmmcnhmj)
 [![Available on Mozilla Firefox](https://img.shields.io/badge/Firefox_Add--ons-Available-FF7139?style=flat-square&logo=firefox&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/acrylic-new-tab/)
 [![Current Release: v1.3.3](https://img.shields.io/badge/Release-v1.3.3-blue?style=flat-square)](#-whats-new-in-v133--2026-12-18)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue?style=flat-square&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
@@ -13,7 +14,7 @@
   <img src="assets/marquee_promo.png" alt="Acrylic New Tab Dashboard" width="100%">
 </div>
 
-A clean, frosted-glass new tab page built with vanilla web technologies. Sub-100ms load times, zero analytics, zero paywalls, and a focused productivity toolkit right when you open a new tab.
+A clean, frosted-glass new tab page built with vanilla web technologies. Sub-100ms load times, zero analytics, and a focused productivity toolkit right when you open a new tab — **Free core forever · Optional Acrylic Pro launching in v2.0.0**.
 
 <div align="center">
   <br>
@@ -23,8 +24,14 @@ A clean, frosted-glass new tab page built with vanilla web technologies. Sub-100
   <a href="https://chromewebstore.google.com/detail/acrylic-new-tab/cfoafjghblbnolmmkglboeddfpohjihi">
     <img src="https://img.shields.io/badge/Available_in_the-Chrome_Web_Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Available in the Chrome Web Store">
   </a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/acrylic-new-tab/aadnfpklogjnbfafahjdfojhdmmcnhmj">
+    <img src="https://img.shields.io/badge/Get_it_for-Microsoft_Edge-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Get it for Microsoft Edge">
+  </a>
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/acrylic-new-tab/">
+    <img src="https://img.shields.io/badge/Available_on-Firefox_Add--ons-FF7139?style=for-the-badge&logo=firefox&logoColor=white" alt="Available on Firefox Add-ons">
+  </a>
   <br>
-  <i>Free and open-source for Google Chrome, Mozilla Firefox, Microsoft Edge, and Brave — <a href="https://acrylicweb.pages.dev">acrylicweb.pages.dev</a></i>
+  <i>Free and open-source for Google Chrome, Microsoft Edge, Mozilla Firefox, Opera, and Brave — <a href="https://acrylicweb.pages.dev">acrylicweb.pages.dev</a></i>
   <br><br>
 </div>
 
@@ -49,67 +56,43 @@ A clean, frosted-glass new tab page built with vanilla web technologies. Sub-100
 
 ## 🗺️ Acrylic v2.0.0 — Roadmap
 
-*Acrylic's biggest release yet — turning the new tab from a dashboard into a full focus environment. Site blocking, a to-do list deep enough to replace your task app, real productivity reports, ambient soundscapes, and wallpapers that follow the time of day.*
+*Acrylic's biggest release yet — turning the new tab from a calm dashboard into a complete focus environment with distraction blocking, productivity insights, curated 4K motion loops, ambient soundscapes, custom theme profiles, and workspace control.*
 
 > [!NOTE]
-> Everything listed as **🟢 Free** ships free for all users forever. Features marked **✨ Pro** will be available with **Acrylic Pro**, launching with v2.0.0. All existing v1.x features remain 100% free and untouched.
+> Everything listed as **🟢 Free** ships free for all users forever. Features marked **✨ Pro** will be available with optional **Acrylic Pro**, launching with v2.0.0. All existing v1.3.3 features remain 100% free forever with zero takebacks.
 
 ### 🟢 Free for Everyone in v2.0.0
 
-#### 🚫 Site Blocker
-Block distracting websites right from your new tab, or flip on **Deep Focus** to block everything except an allowlist. Set focus hours to auto-block on a schedule, or have blocking activate automatically when your Pomodoro starts. Free tier covers **5 blocked sites**.
+#### 🚫 Site Blocker (Up to 5 Sites)
+Block up to **5 distracting websites** right from your new tab, flip on **Deep Focus** to block everything except an allowlist, schedule focus hours, or activate blocking automatically when your Pomodoro timer starts.
 
-#### ⏱️ Pomodoro Presets & Improvements
-Choose from **Classic 25/5**, **Lock-In 50/10**, and **Rhythm 90/20** presets, plus fully custom durations — free for everyone. The timer ring, mini widget, and popup now always stay in sync.
+#### ⏱️ Pomodoro Presets & Sync
+Choose from **Classic 25/5**, **Lock-In 50/10**, and **Rhythm 90/20** presets, plus fully custom durations — free for everyone, with the timer ring, mini widget, and popup always in sync.
 
-#### 📊 Productivity Stats
-Focus time, sessions, and completed tasks are recorded automatically with a daily goal and streak tracker. Time-per-website tracking is **strictly opt-in**, stores only the site name, and never leaves your device.
+#### 📊 Daily Focus Stats
+Focus time, sessions, and completed tasks are recorded automatically with a daily goal and streak tracker. Domain time tracking is **strictly opt-in**, stores only the site name, and never leaves your device.
 
-#### 🌅 Time-of-Day Wallpaper Packs
-Curated wallpaper packs that shift from morning to day to evening to night. **Natural Light** pack is free. A pack never overwrites your own wallpaper — turn it off and yours comes straight back.
-
-#### 📋 Clipboard History (Planned for v2.0.0)
-A planned Quick Tools clipboard history panel to capture the last 20 copied text snippets locally with pin, copy, and delete controls.
+#### 🗂️ Saved Tab Workspaces (Up to 3 Groups) & 📋 Clipboard History (20 Items)
+Save up to **3 tab group workspaces** and capture the last **20 copied text snippets** locally with pin, copy, and delete controls, plus basic **`Ctrl+K`** quick search/launcher access.
 
 ---
 
 ### ✨ Acrylic Pro Exclusives in v2.0.0
 
-#### 🚫 Unlimited Site Blocking (Pro)
-Unlimited blocked sites (free tier caps at 5). Block entire categories or use wildcard patterns.
+#### 🚫 Site Blocker + Focus Lock
+Unlock **unlimited blocked sites**, category rules, and wildcard patterns, plus unbreakable **Focus Lock** during active focus sessions.
 
-#### ✅ To-Do Depth (Pro)
-Due dates, times, reminders, repeating tasks, and priority levels. Finishing a repeating task auto-creates the next occurrence so habits build a real history. Overdue tasks turn red and move to the top without ever nagging you.
+#### 📊 Focus Stats & Heatmaps
+Weekly and monthly focus summaries, insights on your peak focus hours and strongest weekdays, and a **90-day GitHub-style productivity heatmap** grid. *(Free users see daily stats and streaks.)*
 
-#### 📈 Focus Reports (Pro)
-Weekly and monthly views of your focus time, sessions, and tasks with insights on your best hours, strongest weekday, habit streaks, and **PDF export**.
+#### 🎬 Curated 4K Motion Loops + 🎧 Multi-Track Soundscape Mixer
+Stream hand-picked **4K dynamic motion video loops** with poster thumbnails alongside a simultaneous **multi-track ambient soundscape mixer** (Rain, Café, Lo-Fi, Fireplace, Ocean Waves, Wind) with per-track and master volume sliders. *(Free users keep local video/image uploads and standard Pomodoro chimes.)*
 
-#### 🌊 Time-of-Day Wallpaper Packs — Premium Collections (Pro)
-**Coastal**, **Metropolis**, and **Ambient** wallpaper packs that shift with the time of day. Free users get **Natural Light** only.
+#### 🎨 Custom Theme Architect + Profiles
+Fine-tune glass styling with live sliders — blur radius (`8px–32px`), backdrop saturation (`0.5–2.5`), hex tint color, and tint opacity (`0–50%`) — save **custom theme profiles**, and unlock the **Golden Glass Supporter Badge** in Settings. *(Free users keep the 8 built-in themes.)*
 
-#### 🎬 Curated 4K Dynamic Motion Video Loops (Pro)
-Hand-picked 4K motion video loops (abstract gradients, northern lights, flowing water, city timelapse) streamed from a curated gallery with poster thumbnails. Free users can still upload their own videos — only the curated gallery is Pro.
-
-#### 🎧 Multi-Track Ambient Soundscape Mixer (Pro)
-Layer simultaneous ambient audio tracks — Rain, Café, Lo-Fi, Fireplace, Ocean Waves, Wind — with individual volume sliders and a master control. Free users keep the standard Pomodoro chime sounds.
-
-#### 🎨 Deep Theme Architect (Pro)
-Unlock custom glass panel styling with live sliders: blur radius (8px–32px), backdrop saturation (0.5–2.5), tint color via hex picker, and tint opacity (0–50%). Free users keep the 8 built-in preset themes.
-
-#### 📊 Productivity Heatmaps (Pro)
-GitHub-style weekly focus heatmap grid (90 days of history) with color intensity scaling by session count. Summary stats: *"This week: 14 sessions · Best streak: 5 days"*. Free users see today's count only.
-
-#### 🗂️ Advanced Workspaces — Unlimited Saved Tab Groups (Pro)
-Save unlimited tab group workspaces with naming and organization. Free users can save up to 3 groups.
-
-#### 📋 Extended Clipboard History — 100 Items (Pro)
-Clipboard history expands from 20 to 100 items for Pro users, with the same pin, copy, and delete interface.
-
-#### ✨ Golden Glass Supporter Badge (Pro)
-A shimmering golden badge displayed next to your name in Settings as a thank-you for supporting indie development.
-
-#### 🖼️ Screenshot Editor Additions (Pro)
-A blending highlighter that keeps text readable, auto-incrementing step numbers for walkthroughs, and a watermark applied at export across PNG, JPEG, PDF, and clipboard.
+#### 🗂️ Unlimited Tab Workspaces + Extended Clipboard / `Ctrl+K` Command Palette
+Save **unlimited named tab workspaces** with one-click window restoration, expand local clipboard history from **20 to 100 items** with search, and evolve **`Ctrl+K`** into a full **Command Palette** for instant workspace, site blocker, soundscape, and theme switching.
 
 ---
 
@@ -230,7 +213,7 @@ Acrylic was engineered differently from day one:
 | **Productivity** | Tasks, Pomodoro, Notes, Tabs, Extensions | Tasks, integrations (paywalled) | None | None |
 | **Themes** | 8 built-in, wallpaper + YouTube video | Limited (paywalled) | Community themes | Preset backgrounds |
 | **Data Portability** | Full JSON export + import | Account-locked | None | Partial |
-| **Cost** | Free, forever | ~$40/yr for full access | Free | Free |
+| **Cost** | Free core forever · Optional Pro in v2.0.0 | ~$40/yr for full access | Free | Free |
 | **Build System** | None (loads source files directly) | Webpack | Webpack | Gulp/Rollup |
 
 ---
@@ -327,7 +310,7 @@ Acrylic includes a full set of focused tools built directly into the new tab pag
 - **Quick Links:** Clean squircle dock and grid layouts with drag-and-drop reordering and a 50-app SVG preset icon library.
 
 ### Can I customize the Pomodoro timer duration or add more widgets?
-In v1.3.2, Pomodoro uses fixed 25-min focus, 5-min short break, and 30-min long break cycles with automatic daily session tracking and 30-day history archival, and you can show/hide or reposition dashboard widgets in Preferences. In the upcoming v2.0.0 release, Acrylic will add **three built-in presets** (Classic 25/5, Lock-In 50/10, Rhythm 90/20), custom durations, and a **Site Blocker** (free), plus an optional Pro multi-track ambient soundscape mixer.
+In v1.3.3, Pomodoro uses fixed 25-min focus, 5-min short break, and 30-min long break cycles with automatic daily session tracking and 30-day history archival, and you can show/hide or reposition dashboard widgets in Preferences. In the upcoming v2.0.0 release, Acrylic will add **three built-in presets** (Classic 25/5, Lock-In 50/10, Rhythm 90/20), custom durations, and a **Site Blocker** (free up to 5 sites), plus an optional Pro multi-track ambient soundscape mixer.
 
 ### How does the search bar and AI assistant integration work?
 By default, typing a query searches the web via Google Search directly through page navigation without needing any extra permissions. With a single click or keyboard shortcut, you can switch destinations to send your query directly into **ChatGPT**, **Gemini**, **Claude**, **Perplexity**, **Grok**, or **DeepSeek**.
@@ -342,7 +325,7 @@ Yes. Pressing `Escape` or toggling Zen Mode clears all panels, widgets, and butt
 Open preferences anytime (`Ctrl+,` or `⌘,`) and head to the Data section. You can export your entire setup—tasks, notes, bookmarks, and preferences—into a clean JSON backup and restore it on any other computer in seconds.
 
 ### Which browsers are supported?
-Acrylic is officially available on the [Chrome Web Store](https://chromewebstore.google.com/detail/acrylic-new-tab/cfoafjghblbnolmmkglboeddfpohjihi) for Google Chrome, Brave, and Microsoft Edge, as well as on [Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/acrylic-new-tab/) for Mozilla Firefox.
+Acrylic is officially available on the [Chrome Web Store](https://chromewebstore.google.com/detail/acrylic-new-tab/cfoafjghblbnolmmkglboeddfpohjihi) (Google Chrome and Brave), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/acrylic-new-tab/aadnfpklogjnbfafahjdfojhdmmcnhmj), and [Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/acrylic-new-tab/), and is also compatible with Opera.
 
 ---
 
@@ -374,5 +357,5 @@ Acrylic is maintained by [Shreyash Gupta](https://github.com/ZeroTrace7) as an o
 
 - 🌐 **Official Website:** Visit [acrylicweb.pages.dev](https://acrylicweb.pages.dev) ([Install Guide](https://acrylicweb.pages.dev/install) · [Pricing](https://acrylicweb.pages.dev/pricing) · [FAQ](https://acrylicweb.pages.dev/faq) · [Privacy Policy](https://acrylicweb.pages.dev/privacy)).
 - ⭐ **Star this repository** to help others discover the project.
-- ✍️ **Leave a review** on the [Chrome Web Store](https://chromewebstore.google.com/detail/acrylic-new-tab/cfoafjghblbnolmmkglboeddfpohjihi) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/acrylic-new-tab/).
+- ✍️ **Leave a review** on the [Chrome Web Store](https://chromewebstore.google.com/detail/acrylic-new-tab/cfoafjghblbnolmmkglboeddfpohjihi), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/acrylic-new-tab/aadnfpklogjnbfafahjdfojhdmmcnhmj), or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/acrylic-new-tab/).
 - 💡 **Share ideas or report issues:** Open a ticket on [GitHub Issues](https://github.com/ZeroTrace7/Acrylic_NewTab/issues) to suggest new widgets, report glitches, or request features.

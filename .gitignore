@@ -39,16 +39,26 @@ coverage/
 tmp/
 temp/
 
-# Local agent documentation (root-level; the canonical copies live in docs/)
+# Local agent documentation (root-level and docs/; never tracked)
 readfirst.md
+docs/readfirst.md
 Improvements.md
+docs/Improvements.md
 
 # Development diffs
 *.diff
 
-# Internal documentation (not for CWS package; canonical copies in docs/)
+# Internal documentation & agent rules (strictly local-only — never committed or packaged)
 Launching.md
+docs/Launching.md
+LAUNCH_ASSETS.md
+docs/LAUNCH_ASSETS.md
+PLATFORM_RESILIENCE.md
+docs/PLATFORM_RESILIENCE.md
 AGENTS.md
+.agents
+.agents/
+.agents/AGENTS.md
 glassy.md
 backlog.md
 docs/research/

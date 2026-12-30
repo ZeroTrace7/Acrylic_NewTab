@@ -1,7 +1,7 @@
-# Privacy Policy — Acrylic: New Tab
+# Privacy Policy — Acrylic — New Tab
 
-**Last Updated:** December 18, 2026
-**Extension Name:** Acrylic - New Tab
+**Last Updated:** December 30, 2026
+**Extension Name:** Acrylic — New Tab
 **Developer:** Shreyash Gupta
 **Manifest Version:** 3
 
@@ -182,7 +182,7 @@ Acrylic does not knowingly collect any information from children under the age o
 
 ## 10. Hosting Infrastructure Disclaimer
 
-This privacy policy document is hosted on GitHub Pages (`github.io`). While Acrylic itself collects zero data, the hosting platform (GitHub, a subsidiary of Microsoft Corporation) may collect standard technical information — such as IP addresses, browser type, and server access logs — when you visit this page. This data collection is governed by the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and is entirely separate from and unrelated to the Acrylic extension's operation.
+This privacy policy document is hosted on Cloudflare Pages ([`acrylicweb.pages.dev/privacy`](https://acrylicweb.pages.dev/privacy)). While Acrylic itself collects zero data, the hosting platform (Cloudflare, Inc.) may collect standard technical connection information — such as IP addresses, request metadata, and edge server logs — when you visit this page. This data processing is governed by the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/) and is entirely separate from and unrelated to the Acrylic extension's operation.
 
 The Acrylic extension's data practices are limited exclusively to the behavior described in Sections 1 through 8 of this document. The hosting of this policy document does not imply any data collection by the Acrylic extension itself.
 
@@ -205,5 +205,5 @@ If you have questions, concerns, or requests regarding this privacy policy, plea
 
 ---
 
-**Acrylic — Premium glassmorphism New Tab for Chrome.**
+**Acrylic — New Tab — Premium glassmorphism dashboard for your browser.**
 **Zero telemetry. Zero accounts. Zero paywalls. 100% local.**
